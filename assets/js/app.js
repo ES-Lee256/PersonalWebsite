@@ -4,11 +4,27 @@
  */
 
 import { getSection, parseConf } from './conf.js';
-import { parseBilibiliItems, parseMainPage, parseProjects, parseSectionMeta } from './content.js';
+import {
+  parseBilibiliItems,
+  parseMainPage,
+  parseProjects,
+  parseSectionMeta,
+  parseUpdateItems,
+  parseVideoLocation,
+} from './content.js';
+import { extractMarkdownTitle, markdownToPlainText, renderMarkdown } from './markdown.js';
 
 const BASE_URL = new URL('./', document.baseURI);
 const LANGUAGE_STORAGE_KEY = 'zhuge-site-language';
 const DEFAULT_CODE = 'zh-CN';
+
+// README.md contains three languages in this order. Update the end line of
+// each range if the document is edited.
+const README_LANGUAGE_RANGES = {
+  'zh-CN': [1, 154],
+  'zh-TW': [155, 308],
+  en: [309, 461],
+};
 
 const DEFAULT_LANGUAGE = {
   code: DEFAULT_CODE,
@@ -28,6 +44,24 @@ const SECTION_DEFS = [
     metaSection: 'bilibili',
     kind: 'bilibili',
     emptyKey: 'bilibili.empty',
+    hideWhenEmpty: false,
+  },
+  {
+    id: 'updates',
+    folder: 'content/updates',
+    file: 'updates.conf',
+    metaSection: 'updates',
+    kind: 'updates',
+    emptyKey: 'updates.empty',
+    hideWhenEmpty: false,
+  },
+  {
+    id: 'music',
+    folder: 'content/music',
+    file: 'music.conf',
+    metaSection: 'music',
+    kind: 'music',
+    emptyKey: 'music.empty',
     hideWhenEmpty: false,
   },
   {
@@ -72,6 +106,7 @@ const SECTION_DEFS = [
 ];
 
 const ZH_CN = {
+  'site.name': '诸葛蕴乂',
   'page.title': '{name} · 个人网站',
   'meta.description': '{name} 的个人网站：开源项目、游戏作品、实体物品与个人橱窗。',
   skip: '跳到主要内容',
@@ -79,6 +114,8 @@ const ZH_CN = {
   'nav.label': '主要导航',
   'nav.home': '首页',
   'nav.bilibili': 'B站精选',
+  'nav.updates': '个人动态',
+  'nav.music': '自制音乐',
   'nav.git': '开源项目',
   'nav.game': '游戏项目',
   'nav.commercial': '商业实体',
@@ -93,11 +130,20 @@ const ZH_CN = {
   'social.email': '个人邮箱',
   'social.emailNote': '若有要务或有要反馈的意见，请用这个邮箱。',
   'social.emailAria': '发送邮件至 {email}',
+  'social.wechat': '我的微信公众号',
+  'social.wechatScan': '微信扫一扫，关注我的公众号',
+  'social.wechatAlt': '微信公众号二维码',
   'social.external': '{name}（在新窗口打开）',
   scroll: '向下浏览',
   'section.bilibili.kicker': 'BILIBILI FEATURED',
   'section.bilibili.title': 'Bilibili 精选',
   'section.bilibili.desc': '从 Bilibili 挑出的一些片段、创作与收藏。',
+  'section.updates.kicker': 'JOURNAL',
+  'section.updates.title': '个人动态',
+  'section.updates.desc': '最近在做什么、想什么，以及一些随手记录。',
+  'section.music.kicker': 'SOUND',
+  'section.music.title': '自制音乐',
+  'section.music.desc': '自己做的音乐、专辑与 MV。',
   'section.git.kicker': 'OPEN SOURCE',
   'section.git.title': 'GitHub 开源项目',
   'section.git.desc': '代码、工具与仍在生长中的想法。',
@@ -115,6 +161,8 @@ const ZH_CN = {
   'action.gameSite': '去游戏官网',
   'action.buy': '去购买',
   'action.noLink': '暂无链接',
+  'action.localPlay': '站内播放',
+  'action.externalPlay': '站外播放',
   'action.back': '返回',
   'action.close': '关闭',
   'project.label': 'PROJECT',
@@ -126,6 +174,20 @@ const ZH_CN = {
   'bilibili.empty': '暂无精选内容，敬请期待',
   'bilibili.untitled': '未命名精选',
   'bilibili.open': '在 Bilibili 打开「{title}」',
+  'updates.badge': '动态',
+  'updates.linkBadge': '链接',
+  'updates.untitled': '未命名动态',
+  'updates.untitledTime': '未标注时间',
+  'updates.containsVideo': '含视频',
+  'updates.iframeNote': '部分网站可能不允许在页面内嵌显示。',
+  'updates.empty': '暂无动态',
+  'music.albums': '专辑',
+  'music.tracks': '音乐 / MV',
+  'music.type.album': '专辑',
+  'music.type.music': '音乐',
+  'music.type.mv': 'MV',
+  'music.untitled': '未命名音乐',
+  'music.empty': '暂无音乐',
   'game.empty': '暂无游戏，敬请期待',
   'git.empty': '暂无开源项目，敬请期待',
   'commercial.empty': '暂无物品，敬请期待',
@@ -140,7 +202,15 @@ const ZH_CN = {
   'aria.expand': '展开查看 {title}',
   'aria.multiple': '选择 {title} 的网站',
   'aria.image': '{title} 的配图',
+  'aria.video': '{title} 的视频',
+  'aria.player': '站内播放 {title}',
   'footer.rights': '保留所有权利。',
+  'footer.licenseLink': '点此查看此网页版权声明',
+  'footer.readmeLink': '查看网页README',
+  'info.licenseTitle': '网页版权声明',
+  'info.readmeTitle': '网页使用说明',
+  'info.loading': '正在读取…',
+  'info.loadError': '读取失败，请稍后重试。',
 };
 
 const state = {
@@ -156,6 +226,8 @@ const state = {
   detailReturnFocus: null,
   modalProject: null,
   modalReturnFocus: null,
+  infoType: null,
+  infoReturnFocus: null,
   loadError: false,
   lastLanguageRefresh: 0,
   languageRefreshing: false,
@@ -196,6 +268,7 @@ function cacheDom() {
   dom.heroEng = byId('heroEng');
   dom.heroIntro = byId('heroIntro');
   dom.socialLinks = byId('socialLinks');
+  dom.wechatArea = byId('wechatArea');
   dom.emailNote = byId('emailNote');
   dom.detail = byId('detail');
   dom.detailBack = byId('detailBack');
@@ -204,6 +277,7 @@ function cacheDom() {
   dom.detailIndex = byId('detailIndex');
   dom.detailKicker = byId('detailKicker');
   dom.detailTitle = byId('detailTitle');
+  dom.detailTime = byId('detailTime');
   dom.detailBody = byId('detailBody');
   dom.detailActions = byId('detailActions');
   dom.detailMedia = byId('detailMedia');
@@ -213,6 +287,11 @@ function cacheDom() {
   dom.linkModalHint = byId('linkModalHint');
   dom.linkList = byId('linkList');
   dom.modalClose = dom.linkModal.querySelector('.modal-close');
+  dom.infoModal = byId('infoModal');
+  dom.infoTitle = byId('infoTitle');
+  dom.infoBody = byId('infoBody');
+  dom.infoClose = dom.infoModal.querySelector('.modal-close');
+  dom.infoButtons = [...document.querySelectorAll('[data-info]')];
   dom.toast = byId('toast');
   dom.currentNavLinks = [...document.querySelectorAll('[data-nav-section]')];
   dom.viewSections = new Map(
@@ -256,6 +335,19 @@ function bindStaticEvents() {
   for (const element of dom.linkModal.querySelectorAll('[data-close-modal]')) {
     element.addEventListener('click', () => closeLinkModal());
   }
+
+  for (const button of dom.infoButtons) {
+    button.addEventListener('click', () => openInfoModal(button.dataset.info, button));
+  }
+  for (const element of dom.infoModal.querySelectorAll('[data-close-info]')) {
+    element.addEventListener('click', () => closeInfoModal());
+  }
+
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('.wechat-widget')) {
+      closeWechatPanels();
+    }
+  });
 
   dom.avatar.addEventListener('error', () => {
     dom.avatar.classList.add('is-missing');
@@ -472,6 +564,9 @@ function applyStaticTranslations() {
   dom.nav.setAttribute('aria-label', t('nav.label'));
   dom.socialLinks.setAttribute('aria-label', t('social.label'));
   dom.modalClose.setAttribute('aria-label', t('action.close'));
+  if (dom.infoClose) {
+    dom.infoClose.setAttribute('aria-label', t('action.close'));
+  }
   dom.linkModalTitle.textContent = t('link.modal.title');
 
   const project = state.detailProject;
@@ -532,7 +627,9 @@ async function loadSiteData() {
         ? []
         : definition.kind === 'bilibili'
           ? parseBilibiliItems(conf)
-          : parseProjects(conf, { studioSection: definition.studioSection }),
+          : definition.kind === 'updates'
+            ? parseUpdateItems(conf)
+            : parseProjects(conf, { studioSection: definition.studioSection }),
     });
   }
 }
@@ -557,7 +654,7 @@ async function fetchText(url) {
       }
       return response.text();
     })
-    .then((text) => text.replace(/^\uFEFF/, '').trim());
+    .then((text) => text.replace(/^\uFEFF/, ''));
   state.textCache.set(key, promise);
   return promise;
 }
@@ -569,7 +666,8 @@ async function resolveContent(folder, value) {
   }
   if (/\.txt$/i.test(trimmed)) {
     try {
-      return await fetchText(assetUrl(folder, trimmed));
+      const text = await fetchText(assetUrl(folder, trimmed));
+      return text.trim();
     } catch (error) {
       console.warn(error);
       return null;
@@ -592,7 +690,7 @@ async function buildHeroData() {
   let presentation = '';
   if (String(merged.presentation ?? '').trim()) {
     const resolved = await resolveContent('content/mainpage', merged.presentation);
-    presentation = resolved === null ? '' : resolved;
+    presentation = resolved === null ? '' : resolved.trim();
   }
   if (!presentation.trim()) {
     presentation = t('hero.introFallback');
@@ -610,6 +708,8 @@ async function buildHeroData() {
     gicon: String(merged.gicon ?? '').trim(),
     email: String(merged.email ?? '').trim(),
     eicon: String(merged.eicon ?? '').trim(),
+    wechat: String(merged.wechat ?? '').trim(),
+    wicon: String(merged.wicon ?? '').trim(),
   };
 }
 
@@ -707,6 +807,72 @@ function renderHero(hero) {
   if (dom.emailNote) {
     dom.emailNote.hidden = !emailHref;
   }
+
+  renderWechat(hero);
+  applySiteName(t('site.name') || hero.nickname);
+}
+
+function renderWechat(hero) {
+  dom.wechatArea.replaceChildren();
+  if (!hero.wechat) {
+    return;
+  }
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'wechat-widget';
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'social-link social-link--wechat';
+  button.setAttribute('aria-expanded', 'false');
+  button.setAttribute('aria-controls', 'wechatPanel');
+
+  const icon = makeIcon(resolveIcon(hero.wicon || 'wechat.svg'), 'social-link__icon');
+  if (icon) {
+    button.append(icon);
+  }
+  const label = document.createElement('span');
+  label.textContent = t('social.wechat');
+  button.append(label);
+
+  const panel = document.createElement('div');
+  panel.className = 'wechat-panel';
+  panel.id = 'wechatPanel';
+
+  const image = document.createElement('img');
+  image.className = 'wechat-qr';
+  image.alt = t('social.wechatAlt');
+  image.src = assetUrl('content/mainpage', hero.wechat);
+  panel.append(image);
+
+  const caption = document.createElement('p');
+  caption.textContent = t('social.wechatScan');
+  panel.append(caption);
+
+  button.addEventListener('click', () => {
+    const open = wrapper.classList.toggle('is-open');
+    button.setAttribute('aria-expanded', String(open));
+  });
+
+  wrapper.append(button, panel);
+  dom.wechatArea.append(wrapper);
+}
+
+function closeWechatPanels() {
+  for (const wrapper of document.querySelectorAll('.wechat-widget.is-open')) {
+    wrapper.classList.remove('is-open');
+    wrapper.querySelector('button')?.setAttribute('aria-expanded', 'false');
+  }
+}
+
+function applySiteName(rawName) {
+  const name = String(rawName || '').trim() || '诸葛蕴乂';
+  for (const element of document.querySelectorAll('[data-site-name]')) {
+    element.textContent = name;
+  }
+  for (const brand of document.querySelectorAll('.brand')) {
+    brand.setAttribute('aria-label', `${name} · ${t('brand.sub')}`);
+  }
 }
 
 function emailHrefFor(value) {
@@ -720,6 +886,14 @@ function emailHrefFor(value) {
 async function renderSection(definition, token) {
   if (definition.kind === 'bilibili') {
     await renderBilibiliSection(definition, token);
+    return;
+  }
+  if (definition.kind === 'updates') {
+    await renderUpdatesSection(definition, token);
+    return;
+  }
+  if (definition.kind === 'music') {
+    await renderMusicSection(definition, token);
     return;
   }
 
@@ -904,6 +1078,12 @@ function createBilibiliCard(item, definition) {
   id.className = 'bili-item-id';
   id.textContent = `#${item.id}`;
   meta.append(chip, id);
+  if (item.time) {
+    const time = document.createElement('span');
+    time.className = 'item-time';
+    time.textContent = item.time;
+    meta.append(time);
+  }
 
   info.append(title, meta);
   card.append(cover, info);
@@ -927,6 +1107,575 @@ function createBilibiliEmpty(message) {
 
   wrapper.append(mark, text);
   return wrapper;
+}
+
+/* --------------------------------------------------------------------------
+   Personal updates
+   -------------------------------------------------------------------------- */
+
+async function prepareUpdates(definition) {
+  const rawItems = state.sectionData.get(definition.id)?.projects ?? [];
+
+  return Promise.all(
+    rawItems.map(async (item) => {
+      let markdown = '';
+      let plain = '';
+      let title = '';
+      let contentError = false;
+      const mdPath = String(item.md ?? '').trim();
+      const linkHref = hrefFor(item.link);
+      const isLink = !mdPath && Boolean(linkHref);
+
+      if (mdPath) {
+        try {
+          const source = await fetchText(assetUrl(definition.folder, mdPath));
+          const extracted = extractMarkdownTitle(source);
+          markdown = extracted.body;
+          plain = markdownToPlainText(extracted.body);
+          title = extracted.title;
+        } catch (error) {
+          console.warn(error);
+          contentError = true;
+        }
+      } else if (isLink) {
+        title = prettyLinkName(linkHref);
+      }
+
+      const videoLocation = parseVideoLocation(item.videolocate);
+      const videoUrl = !isLink && item.video && videoLocation
+        ? assetUrl(definition.folder, item.video)
+        : '';
+
+      return {
+        ...item,
+        markdown,
+        plain,
+        title: title || item.time || t('updates.untitled'),
+        isLink,
+        linkHref,
+        contentError,
+        videoLocation,
+        videoUrl,
+        hasVideo: Boolean(videoUrl && videoLocation),
+      };
+    }),
+  );
+}
+
+async function renderUpdatesSection(definition, token) {
+  const sectionElement = dom.viewSections.get(definition.id);
+  const grid = dom.grids.get(definition.id);
+  if (!sectionElement || !grid) {
+    return;
+  }
+
+  const data = state.sectionData.get(definition.id);
+  const meta = sectionUiMeta(definition);
+  dom.titles.get(definition.id).textContent = meta.title;
+  dom.kickers.get(definition.id).textContent = meta.kicker;
+  dom.descriptions.get(definition.id).textContent = meta.description;
+
+  const updates = await prepareUpdates(definition);
+  if (token !== state.renderToken) {
+    return;
+  }
+
+  updates.forEach((update) => {
+    update.sectionTitle = meta.title;
+    update.sectionKicker = meta.kicker;
+  });
+
+  grid.replaceChildren();
+  grid.setAttribute('aria-busy', 'false');
+  sectionElement.hidden = false;
+  sectionElement.classList.toggle('is-empty', updates.length === 0);
+  state.visibility.set(definition.id, true);
+
+  if (updates.length === 0) {
+    const message = data?.error ? t('state.loadError') : t(definition.emptyKey);
+    grid.append(createEmptyState(message));
+    return;
+  }
+
+  updates.forEach((update) => {
+    grid.append(createUpdateCard(update));
+  });
+}
+
+function createUpdateCard(update) {
+  const article = document.createElement('article');
+  article.className = 'update-card reveal';
+
+  const meta = document.createElement('div');
+  meta.className = 'update-meta';
+
+  const badge = document.createElement('span');
+  badge.className = 'update-badge';
+  badge.textContent = update.isLink ? t('updates.linkBadge') : t('updates.badge');
+
+  const time = document.createElement('span');
+  time.className = 'update-time';
+  time.textContent = update.time || t('updates.untitledTime');
+
+  meta.append(badge, time);
+  if (update.hasVideo) {
+    const videoBadge = document.createElement('span');
+    videoBadge.className = 'update-video-badge';
+    videoBadge.textContent = t('updates.containsVideo');
+    meta.append(videoBadge);
+  }
+
+  const title = document.createElement('h3');
+  title.className = 'update-title';
+  title.textContent = update.title;
+
+  const excerpt = document.createElement('p');
+  excerpt.className = 'update-excerpt';
+  const text = update.contentError
+    ? t('error.content')
+    : update.isLink
+      ? update.linkHref
+      : excerptText(update.plain, 220);
+  if (!text) {
+    excerpt.classList.add('is-empty');
+  } else {
+    excerpt.textContent = text;
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'update-actions';
+  const expandButton = makePillButton({
+    label: t('action.expand'),
+    variant: 'ghost',
+    ariaLabel: t('aria.expand', { title: update.title }),
+    onClick: () => openUpdateDetail(update, expandButton),
+  });
+  actions.append(expandButton);
+
+  article.append(meta, title, excerpt, actions);
+  observeReveal(article);
+  return article;
+}
+
+function openUpdateDetail(update, trigger) {
+  closeLinkModal({ restoreFocus: false });
+  state.detailProject = update;
+  state.detailReturnFocus = trigger instanceof HTMLElement ? trigger : document.activeElement;
+
+  dom.detailKicker.textContent = update.sectionKicker;
+  dom.detailIndex.textContent = `${t('section.updates.title')} / UPDATE ${String(update.id).padStart(2, '0')}`;
+  dom.detailTitle.textContent = update.title || t('updates.untitled');
+  dom.detailTime.hidden = !update.time;
+  dom.detailTime.textContent = update.time || '';
+
+  dom.detailBody.replaceChildren();
+  dom.detailBody.classList.remove('is-empty');
+  renderUpdateBody(update);
+
+  dom.detailActions.replaceChildren();
+  dom.detailActions.hidden = true;
+  dom.detailMedia.hidden = true;
+  dom.detailImage.removeAttribute('src');
+
+  showDetailLayer();
+}
+
+function renderUpdateBody(update) {
+  dom.detailBody.replaceChildren();
+
+  if (update.contentError) {
+    const error = document.createElement('p');
+    error.className = 'update-text';
+    error.textContent = t('error.content');
+    dom.detailBody.append(error);
+    return;
+  }
+
+  if (update.isLink) {
+    const link = document.createElement('a');
+    link.className = 'update-link';
+    link.href = update.linkHref;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = update.linkHref;
+    dom.detailBody.append(link);
+
+    if (update.showcontent) {
+      const frame = document.createElement('figure');
+      frame.className = 'update-link-frame';
+      const iframe = document.createElement('iframe');
+      iframe.src = update.linkHref;
+      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'no-referrer';
+      iframe.setAttribute(
+        'sandbox',
+        'allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox',
+      );
+      iframe.title = update.title;
+      frame.append(iframe);
+
+      const caption = document.createElement('figcaption');
+      caption.textContent = t('updates.iframeNote');
+      frame.append(caption);
+      dom.detailBody.append(frame);
+    }
+    return;
+  }
+
+  const lines = String(update.markdown ?? '').replace(/\r\n/g, '\n').split('\n');
+  let insertAt = lines.length;
+
+  if (update.hasVideo) {
+    if (update.videoLocation.mode === 'start') {
+      insertAt = 0;
+    } else if (update.videoLocation.mode === 'end') {
+      insertAt = lines.length;
+    } else if (update.videoLocation.mode === 'line') {
+      insertAt = Math.min(update.videoLocation.afterLine, lines.length);
+    }
+  }
+
+  const before = lines.slice(0, insertAt).join('\n');
+  const after = lines.slice(insertAt).join('\n');
+
+  appendUpdateMarkdown(before);
+
+  if (update.hasVideo) {
+    const figure = document.createElement('figure');
+    figure.className = 'update-video';
+    const video = document.createElement('video');
+    video.controls = true;
+    video.preload = 'metadata';
+    video.playsInline = true;
+    video.src = update.videoUrl;
+    video.setAttribute('aria-label', t('aria.video', { title: update.title }));
+    video.addEventListener('error', () => {
+      figure.hidden = true;
+    });
+    figure.append(video);
+    dom.detailBody.append(figure);
+  }
+
+  appendUpdateMarkdown(after);
+
+  if (!update.markdown.trim() && !update.hasVideo) {
+    dom.detailBody.classList.add('is-empty');
+  }
+}
+
+function appendUpdateMarkdown(markdown) {
+  if (!markdown || !markdown.trim()) {
+    return;
+  }
+  const block = document.createElement('div');
+  block.className = 'update-markdown markdown-body';
+  block.innerHTML = renderMarkdown(markdown);
+  dom.detailBody.append(block);
+}
+
+/* --------------------------------------------------------------------------
+   Self-made music
+   -------------------------------------------------------------------------- */
+
+function normalizeMusicType(value) {
+  const type = String(value ?? '').trim().toLowerCase();
+  return ['album', 'music', 'mv'].includes(type) ? type : 'music';
+}
+
+function resolveMediaPath(value) {
+  const clean = String(value ?? '').trim().replace(/\\/g, '/');
+  if (!clean || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(clean)) {
+    return '';
+  }
+  let path = clean.replace(/^\.?\//, '').replace(/^\/+/, '');
+  if (path.startsWith('media/')) {
+    path = path.slice('media/'.length);
+  }
+  if (!path || path.split('/').some((segment) => segment === '..' || segment === '.')) {
+    return '';
+  }
+  return `media/${path}`;
+}
+
+function isVideoMedia(value) {
+  return /\.(?:mp4|webm|mov|m4v|ogv)$/i.test(String(value ?? ''));
+}
+
+function buildPlayerHref(item, type, mode) {
+  const mediaPath = resolveMediaPath(item.media);
+  if (!mediaPath) {
+    return '';
+  }
+  const params = new URLSearchParams({
+    type: mode,
+    src: mediaPath,
+    title: item.title || '',
+  });
+  const poster = item.picture ? assetUrl('content/music', item.picture) : '';
+  if (poster) {
+    params.set('poster', poster);
+  }
+  return `player.html?${params.toString()}`;
+}
+
+async function prepareMusicItems(definition) {
+  const rawItems = state.sectionData.get(definition.id)?.projects ?? [];
+  const localized = await Promise.all(
+    rawItems.map((item) => localizeProject(definition, item)),
+  );
+
+  return localized.map((item) => {
+    const type = normalizeMusicType(item.type);
+    const mediaPath = resolveMediaPath(item.media);
+    const hasLocal = Boolean(item.localplay && mediaPath);
+    const mode = type === 'mv' || isVideoMedia(mediaPath) ? 'video' : 'audio';
+    return {
+      ...item,
+      title: item.title === t('project.untitled') ? t('music.untitled') : item.title,
+      type,
+      mediaPath,
+      hasLocal,
+      hasExternal: item.links.length > 0,
+      mode,
+      playerHref: hasLocal ? buildPlayerHref(item, type, mode) : '',
+      typeLabel: t(`music.type.${type}`),
+    };
+  });
+}
+
+async function renderMusicSection(definition, token) {
+  const sectionElement = dom.viewSections.get(definition.id);
+  const grid = dom.grids.get(definition.id);
+  if (!sectionElement || !grid) {
+    return;
+  }
+
+  const data = state.sectionData.get(definition.id);
+  const meta = sectionUiMeta(definition);
+  dom.titles.get(definition.id).textContent = meta.title;
+  dom.kickers.get(definition.id).textContent = meta.kicker;
+  dom.descriptions.get(definition.id).textContent = meta.description;
+
+  const items = await prepareMusicItems(definition);
+  if (token !== state.renderToken) {
+    return;
+  }
+
+  items.forEach((item) => {
+    item.sectionTitle = meta.title;
+    item.sectionKicker = meta.kicker;
+  });
+
+  grid.replaceChildren();
+  grid.setAttribute('aria-busy', 'false');
+  sectionElement.hidden = false;
+  sectionElement.classList.toggle('is-empty', items.length === 0);
+  state.visibility.set(definition.id, true);
+
+  if (items.length === 0) {
+    const message = data?.error ? t('state.loadError') : t(definition.emptyKey);
+    grid.append(createEmptyState(message));
+    return;
+  }
+
+  const albums = items.filter((item) => item.type === 'album');
+  const tracks = items.filter((item) => item.type !== 'album');
+  grid.append(createMusicGroup('album', albums));
+  if (tracks.length > 0) {
+    grid.append(createMusicGroup('track', tracks));
+  }
+}
+
+function createMusicGroup(groupType, items) {
+  if (items.length === 0) {
+    return document.createDocumentFragment();
+  }
+
+  const group = document.createElement('section');
+  group.className = `music-group music-group--${groupType}`;
+
+  const head = document.createElement('div');
+  head.className = 'music-group-head';
+
+  const title = document.createElement('h3');
+  title.textContent = groupType === 'album' ? t('music.albums') : t('music.tracks');
+
+  const count = document.createElement('span');
+  count.textContent = String(items.length).padStart(2, '0');
+
+  head.append(title, count);
+
+  const grid = document.createElement('div');
+  grid.className = 'music-grid';
+  items.forEach((item) => grid.append(createMusicCard(item)));
+  group.append(head, grid);
+  return group;
+}
+
+function createMusicCard(item) {
+  const article = document.createElement('article');
+  article.className = `music-card music-card--${item.type} reveal`;
+
+  const cover = document.createElement('div');
+  cover.className = 'music-cover';
+
+  if (item.picture) {
+    const image = document.createElement('img');
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.alt = t('aria.image', { title: item.title });
+    image.addEventListener('error', () => {
+      image.remove();
+      cover.classList.add('is-missing');
+    });
+    image.src = assetUrl('content/music', item.picture);
+    cover.append(image);
+  } else {
+    cover.classList.add('is-missing');
+  }
+
+  const fallback = document.createElement('span');
+  fallback.className = 'music-cover-note';
+  fallback.setAttribute('aria-hidden', 'true');
+  fallback.textContent = '♪';
+  cover.append(fallback);
+
+  const typeBadge = document.createElement('span');
+  typeBadge.className = 'music-type-badge';
+  typeBadge.textContent = item.typeLabel;
+  cover.append(typeBadge);
+
+  const body = document.createElement('div');
+  body.className = 'music-body';
+
+  const meta = document.createElement('p');
+  meta.className = 'music-meta';
+  const type = document.createElement('span');
+  type.className = 'music-type-label';
+  type.textContent = item.typeLabel;
+  meta.append(type);
+  if (item.time) {
+    const time = document.createElement('span');
+    time.className = 'item-time';
+    time.textContent = item.time;
+    meta.append(time);
+  }
+
+  const title = document.createElement('h3');
+  title.className = 'music-title';
+  title.textContent = item.title;
+
+  const excerpt = document.createElement('p');
+  excerpt.className = 'music-excerpt';
+  const text = item.contentError ? t('error.content') : excerptText(item.content, 120);
+  if (!text) {
+    excerpt.classList.add('is-empty');
+  } else {
+    excerpt.textContent = text;
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'music-actions';
+
+  const expandButton = makePillButton({
+    label: t('action.expand'),
+    variant: 'ghost',
+    ariaLabel: t('aria.expand', { title: item.title }),
+    onClick: () => openMusicDetail(item, expandButton),
+  });
+  actions.append(expandButton);
+  actions.append(...createMusicPlaybackControls(item, 'card'));
+
+  body.append(meta, title, excerpt, actions);
+  article.append(cover, body);
+  observeReveal(article);
+  return article;
+}
+
+function createMusicPlaybackControls(item, context) {
+  const controls = [];
+
+  if (item.hasLocal && item.playerHref) {
+    controls.push(
+      makePillButton({
+        label: t('action.localPlay'),
+        variant: 'solid',
+        href: item.playerHref,
+        ariaLabel: t('aria.player', { title: item.title }),
+        newTab: false,
+      }),
+    );
+  }
+
+  if (item.hasExternal) {
+    const firstLink = item.links[0];
+    const icon = resolveIcon(firstLink?.icon || item.icons?.[0] || '');
+    const variant = item.hasLocal ? 'ghost' : 'solid';
+
+    if (item.links.length === 1) {
+      controls.push(
+        makePillButton({
+          label: t('action.externalPlay'),
+          variant,
+          href: firstLink.href,
+          icon,
+        }),
+      );
+    } else {
+      controls.push(
+        makePillButton({
+          label: t('action.externalPlay'),
+          variant,
+          icon,
+          ariaLabel: t('aria.multiple', { title: item.title }),
+          onClick: () => openLinkModal(item, document.activeElement),
+        }),
+      );
+    }
+  }
+
+  if (context === 'detail') {
+    return controls;
+  }
+  return controls;
+}
+
+function openMusicDetail(item, trigger) {
+  closeLinkModal({ restoreFocus: false });
+  state.detailProject = item;
+  state.detailReturnFocus = trigger instanceof HTMLElement ? trigger : document.activeElement;
+
+  dom.detailKicker.textContent = `${t('section.music.kicker')} / ${item.typeLabel}`;
+  dom.detailIndex.textContent = `${t('section.music.title')} / ${String(item.id).padStart(2, '0')}`;
+  dom.detailTitle.textContent = item.title;
+  dom.detailTime.hidden = !item.time;
+  dom.detailTime.textContent = item.time || '';
+
+  dom.detailBody.replaceChildren();
+  dom.detailBody.classList.remove('is-empty');
+  if (item.contentError) {
+    dom.detailBody.textContent = t('error.content');
+  } else if (item.content.trim()) {
+    appendParagraphs(dom.detailBody, item.content);
+  } else {
+    dom.detailBody.classList.add('is-empty');
+  }
+
+  dom.detailActions.replaceChildren();
+  const controls = createMusicPlaybackControls(item, 'detail');
+  dom.detailActions.hidden = controls.length === 0;
+  dom.detailActions.append(...controls);
+
+  if (item.picture) {
+    dom.detailMedia.hidden = false;
+    dom.detailImage.alt = t('aria.image', { title: item.title });
+    dom.detailImage.src = assetUrl('content/music', item.picture);
+  } else {
+    dom.detailMedia.hidden = true;
+    dom.detailImage.removeAttribute('src');
+  }
+
+  showDetailLayer();
 }
 
 async function localizeProject(definition, rawProject) {
@@ -1006,6 +1755,12 @@ function createProjectCard(project, definition, index) {
     project.kind === 'studio'
       ? t('project.studioLabel')
       : `${t('project.label')} ${String(project.id).padStart(2, '0')}`;
+  if (project.time) {
+    const time = document.createElement('span');
+    time.className = 'item-time';
+    time.textContent = project.time;
+    meta.append(time);
+  }
   body.append(meta);
 
   const title = document.createElement('h3');
@@ -1110,14 +1865,17 @@ function makePillButton({
   ariaLabel = '',
   onClick = null,
   disabled = false,
+  newTab = true,
 }) {
   const element = href ? document.createElement('a') : document.createElement('button');
   element.className = `pill-btn pill-btn--${variant}`;
 
   if (href) {
     element.href = href;
-    element.target = '_blank';
-    element.rel = 'noopener noreferrer';
+    if (newTab) {
+      element.target = '_blank';
+      element.rel = 'noopener noreferrer';
+    }
   } else {
     element.type = 'button';
   }
@@ -1169,10 +1927,11 @@ function makeIcon(src, className) {
 }
 
 function updateMetadata(hero) {
-  document.title = t('page.title', { name: hero.nickname });
+  const siteName = t('site.name') || hero.nickname;
+  document.title = `${siteName} · ${t('brand.sub')}`;
   const description = document.querySelector('meta[name="description"]');
   if (description) {
-    description.setAttribute('content', t('meta.description', { name: hero.nickname }));
+    description.setAttribute('content', t('meta.description', { name: siteName }));
   }
 }
 
@@ -1198,6 +1957,8 @@ function openDetail(project, trigger) {
   dom.detailKicker.textContent = project.sectionKicker;
   dom.detailIndex.textContent = detailIndexText(project);
   dom.detailTitle.textContent = project.title;
+  dom.detailTime.hidden = !project.time;
+  dom.detailTime.textContent = project.time || '';
 
   dom.detailBody.replaceChildren();
   dom.detailBody.classList.remove('is-empty');
@@ -1213,6 +1974,7 @@ function openDetail(project, trigger) {
     SECTION_DEFS.find((item) => item.id === project.sectionId) ?? SECTION_DEFS[0];
 
   dom.detailActions.replaceChildren();
+  dom.detailActions.hidden = false;
   dom.detailActions.append(
     createJumpControl(project, definition, {
       onOpenLinks: (button) => openLinkModal(project, button),
@@ -1228,6 +1990,10 @@ function openDetail(project, trigger) {
     dom.detailImage.removeAttribute('src');
   }
 
+  showDetailLayer();
+}
+
+function showDetailLayer() {
   dom.detail.hidden = false;
   dom.detailScroll.scrollTop = 0;
   syncPageInert();
@@ -1343,18 +2109,90 @@ function closeLinkModal(options = {}) {
   state.modalReturnFocus = null;
 }
 
+/* --------------------------------------------------------------------------
+   LICENSE / README document modal
+   -------------------------------------------------------------------------- */
+
+async function openInfoModal(type, trigger) {
+  if (!['license', 'readme'].includes(type)) {
+    return;
+  }
+
+  closeWechatPanels();
+  closeLinkModal({ restoreFocus: false });
+  state.infoType = type;
+  state.infoReturnFocus = trigger instanceof HTMLElement ? trigger : document.activeElement;
+
+  dom.infoTitle.textContent =
+    type === 'license' ? t('info.licenseTitle') : t('info.readmeTitle');
+  dom.infoBody.className = 'info-body';
+  dom.infoBody.textContent = t('info.loading');
+  dom.infoModal.hidden = false;
+  syncPageInert();
+  syncBodyLock();
+  dom.infoClose.focus({ preventScroll: true });
+
+  try {
+    const path = type === 'license' ? 'LICENSE' : 'README.md';
+    const text = await fetchText(new URL(path, BASE_URL));
+    if (dom.infoModal.hidden || state.infoType !== type) {
+      return;
+    }
+
+    dom.infoBody.replaceChildren();
+    if (type === 'license') {
+      const pre = document.createElement('pre');
+      pre.className = 'license-text';
+      pre.textContent = text.trim();
+      dom.infoBody.append(pre);
+    } else {
+      const lines = text.split(/\r?\n/);
+      const range =
+        README_LANGUAGE_RANGES[state.language?.code] ?? README_LANGUAGE_RANGES[DEFAULT_CODE];
+      const start = Math.max(1, range[0]);
+      const end = Math.min(lines.length, range[1]);
+      const selected = lines.slice(start - 1, end).join('\n');
+      dom.infoBody.classList.add('markdown-body');
+      dom.infoBody.innerHTML = renderMarkdown(selected);
+    }
+  } catch (error) {
+    console.warn(error);
+    dom.infoBody.textContent = t('info.loadError');
+  }
+}
+
+function closeInfoModal(options = {}) {
+  if (dom.infoModal.hidden) {
+    return;
+  }
+  dom.infoModal.hidden = true;
+  state.infoType = null;
+  syncPageInert();
+  syncBodyLock();
+
+  if (options.restoreFocus !== false && state.infoReturnFocus instanceof HTMLElement) {
+    state.infoReturnFocus.focus({ preventScroll: true });
+  }
+  state.infoReturnFocus = null;
+}
+
 function syncPageInert() {
   const detailOpen = !dom.detail.hidden;
   const modalOpen = !dom.linkModal.hidden;
-  dom.header.inert = detailOpen || modalOpen;
-  dom.main.inert = detailOpen || modalOpen;
-  dom.footer.inert = detailOpen || modalOpen;
-  dom.skipLink.inert = detailOpen || modalOpen;
-  dom.detail.inert = modalOpen;
+  const infoOpen = !dom.infoModal.hidden;
+  const overlayOpen = detailOpen || modalOpen || infoOpen;
+  dom.header.inert = overlayOpen;
+  dom.main.inert = overlayOpen;
+  dom.footer.inert = overlayOpen;
+  dom.skipLink.inert = overlayOpen;
+  dom.detail.inert = modalOpen || infoOpen;
 }
 
 function syncBodyLock() {
-  document.body.classList.toggle('is-locked', !dom.detail.hidden || !dom.linkModal.hidden);
+  document.body.classList.toggle(
+    'is-locked',
+    !dom.detail.hidden || !dom.linkModal.hidden || !dom.infoModal.hidden,
+  );
 }
 
 function handleGlobalKeydown(event) {
@@ -1364,11 +2202,17 @@ function handleGlobalKeydown(event) {
       closeLinkModal();
       return;
     }
+    if (!dom.infoModal.hidden) {
+      event.preventDefault();
+      closeInfoModal();
+      return;
+    }
     if (!dom.detail.hidden) {
       event.preventDefault();
       closeDetail();
       return;
     }
+    closeWechatPanels();
   }
 
   if (event.key !== 'Tab') {
@@ -1377,9 +2221,11 @@ function handleGlobalKeydown(event) {
 
   const dialog = !dom.linkModal.hidden
     ? dom.linkModal.querySelector('.modal-panel')
-    : !dom.detail.hidden
-      ? dom.detail
-      : null;
+    : !dom.infoModal.hidden
+      ? dom.infoModal.querySelector('.info-panel')
+      : !dom.detail.hidden
+        ? dom.detail
+        : null;
   if (!dialog) {
     return;
   }

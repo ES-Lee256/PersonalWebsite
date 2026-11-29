@@ -1,0 +1,205 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>诸葛蕴乂 · 个人网站</title>
+<style type="text/css">
+html, body { margin: 0; padding: 0; }
+body {
+  background: #f2ede4;
+  color: #1c1a17;
+  font-family: "Microsoft YaHei", "SimSun", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+  text-align: center;
+}
+#page {
+  width: 760px;
+  margin: 0 auto;
+  text-align: left;
+  background: #f8f4ec;
+  border-left: 1px solid #ddd2c3;
+  border-right: 1px solid #ddd2c3;
+}
+#header {
+  padding: 17px 28px;
+  border-bottom: 1px solid #ddd2c3;
+  background: #f2ede4;
+}
+#brand { float: left; font-family: "SimSun", serif; font-size: 18px; font-weight: bold; }
+#brandSub { color: #7c7467; font-size: 11px; letter-spacing: 2px; margin-left: 8px; }
+#langs { float: right; padding-top: 4px; color: #7c7467; font-size: 12px; }
+#langs a { color: #6f5c45; text-decoration: none; margin-left: 9px; }
+#langs a:hover { text-decoration: underline; }
+#hero { padding: 44px 32px 40px 32px; text-align: center; }
+#avatar { width: 150px; height: 150px; border: 5px solid #ffffff; }
+#name { margin: 20px 0 3px 0; font-family: "SimSun", serif; font-size: 42px; font-weight: normal; letter-spacing: 3px; }
+#engname { margin: 0 0 24px 0; color: #7c7467; font-size: 11px; letter-spacing: 4px; }
+#intro {
+  width: 580px;
+  margin: 0 auto;
+  color: #47423b;
+  font-family: "SimSun", serif;
+  font-size: 15px;
+  line-height: 2;
+  text-align: left;
+}
+#buttons { margin-top: 28px; }
+.btn {
+  display: inline-block;
+  *display: inline;
+  *zoom: 1;
+  margin: 5px 4px;
+  padding: 9px 19px;
+  border: 1px solid #a99c8a;
+  background: #faf7f1;
+  color: #2f2b25;
+  font-size: 13px;
+  text-decoration: none;
+}
+.btn:hover { background: #1c1a17; color: #faf7f1; }
+#emailnote { margin: 16px 0 0 0; color: #7c7467; font-family: "SimSun", serif; font-size: 12px; }
+#qr {
+  display: none;
+  width: 270px;
+  margin: 12px auto 0 auto;
+  padding: 11px;
+  border: 1px solid #a99c8a;
+  background: #ffffff;
+  text-align: center;
+}
+#qr img { width: 250px; height: auto; border: 0; }
+#qr p { margin: 8px 0 1px 0; color: #7c7467; font-size: 12px; }
+#footer {
+  padding: 17px 28px;
+  border-top: 1px solid #ddd2c3;
+  color: #7c7467;
+  font-size: 11px;
+  text-align: center;
+}
+.clear { clear: both; font-size: 0; line-height: 0; height: 0; }
+</style>
+</head>
+<body>
+<div id="page">
+  <div id="header">
+    <div id="brand"><span id="siteName">诸葛蕴乂</span><span id="brandSub">个人网站</span></div>
+    <div id="langs">
+      <a href="#" onclick="setLang(0); return false;">简体中文</a>
+      <a href="#" onclick="setLang(1); return false;">繁體中文</a>
+      <a href="#" onclick="setLang(2); return false;">English</a>
+    </div>
+    <div class="clear"></div>
+  </div>
+
+  <div id="hero">
+    <img id="avatar" src="avatar.jpg" width="150" height="150" alt="头像">
+    <h1 id="name">诸葛蕴乂</h1>
+    <p id="engname">ESRIC LEE</p>
+    <p id="intro"></p>
+
+    <div id="buttons">
+      <a class="btn" id="biliBtn" href="https://space.bilibili.com/1354234599">个人BiliBili</a>
+      <a class="btn" id="githubBtn" href="https://github.com//ES-Lee256">个人 Github</a>
+      <a class="btn" id="emailBtn" href="mailto:LiYiSiESLi@outlook.com">个人邮箱</a>
+      <a class="btn" id="wechatBtn" href="#" onmouseover="showQr()" onclick="toggleQr(); return false;">我的微信公众号</a>
+    </div>
+
+    <div id="qr">
+      <img src="official.png" width="250" alt="微信公众号二维码">
+      <p id="qrCaption">微信扫一扫，关注我的公众号</p>
+    </div>
+
+    <p id="emailnote"></p>
+  </div>
+
+  <div id="footer"><span id="footerText">© 2026 Esric Lee · 保留所有权利。</span></div>
+</div>
+
+<script type="text/javascript">
+var LANGS = [
+  {
+    title: "诸葛蕴乂 · 个人网站",
+    site: "诸葛蕴乂",
+    nickname: "诸葛蕴乂",
+    sub: "个人网站",
+    intro: "你好，我是诸葛蕴乂。<br><br>这里是我的个人网站，用来归档各种开源项目和作品。该网站目前仍然在不断完善中，本人也不断的努力学习。<br><br>欢迎随处看看，也欢迎通过 Bilibili 或 GitHub 找到我，也可关注我的微信公众号。",
+    bili: "个人BiliBili",
+    github: "个人 Github",
+    email: "个人邮箱",
+    wechat: "我的微信公众号",
+    qr: "微信扫一扫，关注我的公众号",
+    note: "若有要务或有要反馈的意见，请用这个邮箱。",
+    footer: "© 2026 Esric Lee · 保留所有权利。"
+  },
+  {
+    title: "諸葛蘊乂 · 個人網站",
+    site: "諸葛蘊乂",
+    nickname: "諸葛蘊乂",
+    sub: "個人網站",
+    intro: "你好，我是諸葛蘊乂。<br><br>這裡是我的個人網站，用來歸檔各種開源專案和作品。該網站目前仍然在不斷完善中，本人也不斷地努力學習。<br><br>歡迎隨處看看，也歡迎透過 Bilibili 或 GitHub 找到我，也可關注我的微信公眾號。",
+    bili: "個人 BiliBili",
+    github: "個人 GitHub",
+    email: "個人信箱",
+    wechat: "我的微信公眾號",
+    qr: "微信掃一掃，關注我的公眾號",
+    note: "若有要務或有要回饋的意見，請用這個信箱。",
+    footer: "© 2026 Esric Lee · 保留所有權利。"
+  },
+  {
+    title: "Esric Lee · Personal Site",
+    site: "Esric Lee",
+    nickname: "诸葛蕴乂",
+    sub: "Personal Site",
+    intro: "Hello, I am Esric Lee.<br><br>This is my personal website, used to archive various open-source projects and works. The site is still being improved, and I am continuing to learn.<br><br>Feel free to look around, or find me on Bilibili or GitHub. You can also follow my WeChat Official Account.",
+    bili: "My Bilibili",
+    github: "My GitHub",
+    email: "Email Me",
+    wechat: "My WeChat Official Account",
+    qr: "Scan with WeChat to follow my official account",
+    note: "For anything important, or if you have feedback, please use this email.",
+    footer: "© 2026 Esric Lee · All rights reserved."
+  }
+];
+
+function byId(id) { return document.getElementById(id); }
+
+function setText(id, value) {
+  var node = byId(id);
+  if (node) { node.innerHTML = value; }
+}
+
+function setLang(index) {
+  var lang = LANGS[index];
+  document.title = lang.title;
+  setText("siteName", lang.site);
+  setText("brandSub", lang.sub);
+  setText("name", lang.nickname);
+  setText("intro", lang.intro);
+  setText("biliBtn", lang.bili);
+  setText("githubBtn", lang.github);
+  setText("emailBtn", lang.email);
+  setText("wechatBtn", lang.wechat);
+  setText("qrCaption", lang.qr);
+  setText("emailnote", lang.note);
+  setText("footerText", lang.footer);
+}
+
+function showQr() {
+  byId("qr").style.display = "block";
+}
+
+function hideQr() {
+  byId("qr").style.display = "none";
+}
+
+function toggleQr() {
+  var qr = byId("qr");
+  qr.style.display = (qr.style.display === "block") ? "none" : "block";
+}
+
+setLang(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f2ede4">
+  <meta name="color-scheme" content="light">
+  <title>站内播放 · 诸葛蕴乂</title>
+  <link rel="icon" href="icon/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/player.css">
+</head>
+<body class="player-page">
+  <div class="player-atmosphere" aria-hidden="true">
+    <div class="player-glow player-glow--one"></div>
+    <div class="player-glow player-glow--two"></div>
+  </div>
+
+  <header class="player-header">
+    <a class="brand" href="index.html" aria-label="诸葛蕴乂 · 个人网站">
+      <span class="brand-seal" aria-hidden="true">乂</span>
+      <span class="brand-copy">
+        <strong>诸葛蕴乂</strong>
+        <small>个人网站</small>
+      </span>
+    </a>
+    <a class="player-back" href="index.html#music">
+      <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M16 10H4M8.5 5.5 4 10l4.5 4.5"></path>
+      </svg>
+      返回自制音乐
+    </a>
+  </header>
+
+  <main class="player-main">
+    <section class="player-panel" id="playerPanel" aria-labelledby="trackTitle">
+      <div class="player-copy">
+        <p class="player-kicker">IN-SITE PLAYER</p>
+        <span class="player-type" id="playerType">音频</span>
+        <h1 class="player-title" id="trackTitle">站内播放</h1>
+        <p class="player-note" id="playerNote"></p>
+      </div>
+      <div class="player-media" id="playerMedia"></div>
+    </section>
+
+    <section class="player-error" id="playerError" hidden>
+      <span class="player-error__mark" aria-hidden="true">乂</span>
+      <h1>无法播放</h1>
+      <p>媒体路径无效，或文件不在网站的 media 目录下。</p>
+      <a class="player-back player-back--center" href="index.html#music">返回自制音乐</a>
+    </section>
+  </main>
+
+  <script type="module" src="assets/js/player.js"></script>
+</body>
+</html>

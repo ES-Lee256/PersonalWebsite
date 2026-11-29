@@ -129,6 +129,10 @@ export function parseProject(section, options = {}) {
     title: values.title ?? '',
     content: values.content ?? '',
     picture: values.picture ?? '',
+    time: values.time ?? '',
+    type: String(values.type ?? '').trim().toLowerCase(),
+    localplay: String(values.localplay ?? '').trim() === '1',
+    media: values.media ?? '',
     links,
     icons: links.map((link) => link.icon),
   };
@@ -163,8 +167,7 @@ export function parseProjects(conf, options = {}) {
 }
 
 /**
- * 读取 Bilibili 精选栏项目。只使用 title / picture / top 三个字段。
- * 精选栏不使用网页链接，也不支持展开详情。
+ * 读取 Bilibili 精选栏项目。web 为点击整张卡片的视频链接。
  */
 export function parseBilibiliItems(conf) {
   if (!conf) {
@@ -179,8 +182,52 @@ export function parseBilibiliItems(conf) {
       title: section.values.title ?? '',
       picture: section.values.picture ?? '',
       web: section.values.web ?? '',
+      time: section.values.time ?? '',
       top: String(section.values.top ?? '').trim() === '1',
     }));
+}
+
+/**
+ * 读取个人动态。md 文件与 updates.conf 位于同一目录。
+ */
+export function parseUpdateItems(conf) {
+  if (!conf) {
+    return [];
+  }
+
+  return [...conf.sections.values()]
+    .filter((section) => !section.disabled && NUMBERED_KEY.test(section.name.trim()))
+    .sort((a, b) => Number(a.name) - Number(b.name))
+    .map((section) => ({
+      id: String(section.name).trim(),
+      md: section.values.md ?? '',
+      link: section.values.link ?? '',
+      showcontent: String(section.values.showcontent ?? '').trim() === '1',
+      video: section.values.video ?? '',
+      videolocate: section.values.videolocate ?? '',
+      time: section.values.time ?? '',
+    }));
+}
+
+/**
+ * 支持 start / end / line8-9。
+ * lineN-M 表示把视频插在第 N 行与第 M 行之间（在 N 行之后）。
+ */
+export function parseVideoLocation(value) {
+  const location = String(value ?? '').trim().toLowerCase();
+  if (location === 'start' || location === 'end') {
+    return { mode: location, afterLine: null };
+  }
+  const match = location.match(/^line(\d+)-(\d+)$/);
+  if (!match) {
+    return null;
+  }
+  const afterLine = Number.parseInt(match[1], 10);
+  const endLine = Number.parseInt(match[2], 10);
+  if (!Number.isFinite(afterLine) || !Number.isFinite(endLine) || afterLine < 1 || endLine < afterLine) {
+    return null;
+  }
+  return { mode: 'line', afterLine };
 }
 
 /**
@@ -214,6 +261,8 @@ export function parseMainPage(conf) {
     gicon: values.gicon ?? '',
     email: values.email ?? '',
     eicon: values.eicon ?? '',
+    wechat: values.wechat ?? '',
+    wicon: values.wicon ?? '',
   };
 }
 

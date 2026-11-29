@@ -1,280 +1,461 @@
-# 诸葛蕴乂 · 个人网站
+# 个人网站使用说明
 
-一个纯静态、无构建步骤的个人网站，直接由 `index.html` 作为唯一入口。适合部署在 GitHub Pages。
+欢迎来到诸葛蕴乂的个人网站。本页介绍网站各个区域怎么浏览、怎么展开内容，以及站内音乐和旧版页面的使用方式。
 
-- 简体中文硬编码为默认语言；繁体中文、英文来自 `lang/*.conf`。
-- 主页包含圆形头像、昵称、英文名、介绍、Bilibili / GitHub / 个人邮箱。
-- Bilibili 精选栏常显，采用 Bilibili 风格的封面卡片。
-- 五个内容栏目均由 conf 驱动：B 站精选、GitHub 开源项目、游戏项目、商业实体物品、个人橱窗。
-- 支持项目全屏展开和多网站弹窗。
-- 不需要 Python、Node 或任何后台服务。
+> 本说明也可以通过页脚的「查看网页README」随时打开。
 
-## 入口与部署
+## 页面布局
 
-`index.html` 是绝对入口，直接位于仓库根目录。所有资源路径均为相对路径，可部署在仓库子路径下。
+- 桌面端：左侧是固定的个人介绍，右侧内容独立向下滚动。
+- 移动端：个人介绍在上，内容依次向下排列。
+- 顶部导航可以快速前往 B站精选、个人动态、自制音乐、开源项目、游戏项目等栏目。
+- 点击左上角网站 logo 可回到首页。
 
-GitHub Pages：
+## 语言切换
 
-1. 将仓库推送到 GitHub。
-2. 打开仓库的 **Settings → Pages**。
-3. Source 选择 **Deploy from a branch**，分支选择你的发布分支，目录选择 **/(root)**。
-4. 保存后访问 Pages 给出的网址。
+右上角语言栏支持简体中文、繁體中文和 English。
 
-根目录已包含 `.nojekyll`，避免 GitHub Pages 的 Jekyll 处理影响静态文件。
+切换语言后会同时更新网站标题、页头名称、栏目名称、按钮文字和可用内容。网站会记住你上一次选择的语言。
 
-### 为什么双击 `index.html` 读不到 conf
+## 主页
 
-这是浏览器的安全限制，不是 conf 写错：Edge / Chrome 在 `file://` 协议下会拦截 ES module 和 `fetch` 本地 conf，页面会看起来一直停在加载状态。
+主页展示圆形头像、昵称「诸葛蕴乂」、英文名 Esric Lee、个人介绍，以及 Bilibili、GitHub、个人邮箱按钮。
 
-请任选一种方式：
+### 微信公众号
 
-- 部署到 GitHub Pages 后访问 Pages 网址；
-- 用 VS Code 的 **Live Server** 打开；
-- 或在本目录启动一个静态服务器，例如：
+把鼠标移到「我的微信公众号」按钮上，二维码会显示在按钮下方。
 
-```powershell
-python -m http.server 8000
-```
+也可以点击按钮固定显示二维码，再点击页面其他位置收起。扫码即可关注微信公众号。
 
-然后访问 `http://127.0.0.1:8000/`。这个命令只是临时预览，不依赖项目里的 Python 文件。
+### 联系邮箱
 
-页面检测到 `file://` 时也会显示顶部提示，说明原因。
+点击「个人邮箱」会打开邮件应用，收件地址为网站主人的 Outlook 邮箱。
 
-## 目录结构
+若有要务或反馈意见，建议使用该邮箱。
 
-```text
-PersonalWebsite/
-├─ index.html                  唯一入口
-├─ .nojekyll                   GitHub Pages 静态标记
-├─ assets/
-│  ├─ css/style.css
-│  └─ js/
-│     ├─ app.js                渲染、语言切换、详情页、弹窗
-│     ├─ conf.js               conf 解析器
-│     └─ content.js            conf → 页面数据
-├─ content/
-│  ├─ mainpage/                主页信息
-│  │  ├─ mainpage.conf
-│  │  ├─ avatar.jpg
-│  │  ├─ presentation.txt
-│  │  ├─ presentation.zh-TW.txt
-│  │  └─ presentation.en.txt
-│  ├─ bilibili/                Bilibili 精选栏
-│  │  └─ bilibili.conf
-│  ├─ gitproduct/              GitHub 开源项目
-│  │  ├─ git.conf
-│  │  └─ rix2rol.txt
-│  ├─ gameproject/             游戏项目
-│  │  └─ game.conf
-│  ├─ commercial/              商业实体物品
-│  │  └─ commercial.conf
-│  └─ showcase/                个人橱窗
-│     └─ showcase.conf
-├─ icon/                       图标
-└─ lang/
-   ├─ lang-zh-tw.conf
-   ├─ lang-en.conf
-   └─ languages.json           语言栏清单
-```
+## Bilibili 精选
 
-## 主页与个人邮箱
+Bilibili 精选展示网站主人挑选的视频。
 
-`content/mainpage/mainpage.conf`：
+- 点击整张卡片会跳转到对应的 Bilibili 视频。
+- 置顶内容会排在最前，并带有「置顶」标记。
+- 卡片显示发布时间。
 
-```ini
-[mainpage]
-avatar = avatar.jpg
-nickname = 诸葛蕴乂
-engname = Esric Lee
-presentation = presentation.txt
-bilibili = https://space.bilibili.com/1354234599
-bicon = bilibili.svg
-github = https://github.com//ES-Lee256
-gicon = github.svg
-email = yourname@outlook.com
-eicon = outlook.svg
-```
+## 个人动态
 
-- `email` 目前是占位地址，请替换为你的 Outlook 邮箱。页面会生成 `mailto:` 链接，按钮名为「个人邮箱」，并在按钮下显示「若有要务或有要反馈的意见，请用这个邮箱。」
-- `email` 留空时，邮箱按钮和提示文字都会隐藏。
-- `eicon` 默认使用 `icon/outlook.svg`，已绘制 Outlook 风格图标。
-- `avatar` 相对于 `content/mainpage/`，页面会裁成圆形。
-- `presentation` 可指向 `.txt` 或直接写介绍。
-- 社交按钮文字由语言包提供。
+个人动态记录网站主人最近的想法、创作和分享。
 
-> 注：你手动填写的 GitHub 地址保留原样，没有改动。
+- 每张卡片显示标题、发布时间和摘要。
+- 点击「展开查看」阅读完整内容。
+- Markdown 类型动态会显示完整排版、列表、链接、代码和视频。
+- 外站链接类型动态：如果支持站内展示，会在展开页内嵌显示原网页；否则显示链接文本。
+- 部分网站不允许被嵌入，此时会显示提示，但仍可点击原链接访问。
 
-## Bilibili 精选栏
+## 自制音乐
 
-配置文件：`content/bilibili/bilibili.conf`
+自制音乐分为「专辑」和「音乐 / MV」两个区域。
 
-```ini
-[bilibili]
-# 可选：覆盖栏目标题、眉题、说明
-# title = Bilibili 精选
-# kicker = BILIBILI FEATURED
-# description = 从 Bilibili 挑出的一些片段、创作与收藏。
+每张卡片显示类型、标题、介绍、封面和发布时间。
 
-x[1]
-title = example
-picture = pic.jpg
-web = https://www.bilibili.com/video/BV1xx411c7mD
-top = 0
+### 站内播放
 
-x[2]
-title = example
-picture =
-web =
-top = 1
-```
+有「站内播放」按钮时，点击会进入网站自建播放器。
 
-- `x[1]` 表示暂时关闭；去掉 `x` 即显示。
-- `title`：卡片标题。
-- `picture`：封面图片，路径相对于 `content/bilibili/`。
-- `web`：点击整张卡片跳转的视频链接；留空时卡片只展示、不跳转，不单独显示跳转按钮。
-- `top`：`1` 为置顶，`0` 为普通。置顶项目自动排在最前，并显示「置顶」角标。
-- 该栏目**始终显示**，包括没有任何项目或配置读取失败时；空状态会显示「暂无精选内容，敬请期待」。
-- 卡片模仿 Bilibili 的封面 / 双行标题 / 精选标签 / 置顶角标 / 悬停播放按钮样式。
+- 音频会显示浏览器原生播放控件。
+- MV 只显示播放画面，不显示播放控件；点击画面可以播放或暂停。
+- 媒体文件由网站自己的 media 目录提供。
 
-## 普通项目格式
+### 站外播放
 
-适用于 GitHub 开源项目、游戏项目、商业实体物品、个人橱窗。
+有「站外播放」按钮时，点击会在新窗口打开对应的外部网站。
 
-```ini
-[1]
-title = 项目标题
-content = 一段直接写在配置里的介绍
-picture = pic.jpg
-web = https://example.com github.svg 项目网站
+站内播放和站外播放互不影响：作品可能同时提供两种方式，也可能只提供其中一种。
 
-x[2]
-title = example
-content = example.txt
-picture =
-web = 2
-1 = https://example.com github.svg 网站甲
-2 = https://example.org link.svg 网站乙
-```
+### 展开查看
 
-字段：
+点击「展开查看」可以阅读完整介绍并查看封面。展开页中的播放按钮与卡片一致。
 
-- `x[编号]`：禁用项目；`[编号]` 为启用。编号只用于排序与展示。
-- `title`：卡片与展开页标题。
-- `content`：直接写文字，或指向本栏目目录下的 `.txt` 文件。
-- `picture`：本栏目目录下的图片；留空则不保留图片位置。
-- `web`：单个链接，或写数字表示多个链接。
+## GitHub 开源项目
 
-### web 与图标的新写法
+展示网站主人的开源项目。
 
-图标不再单独写 `icon =`，而是紧跟在链接后面：
+- 点击「展开查看」查看项目完整介绍。
+- 点击跳转按钮前往项目网站。
+- 一个项目有多个网站时，会弹出网站选择框，选择后再跳转。
+- 卡片显示发布时间。
 
-```ini
-web = https://example.com github.svg 自定义按钮文字
-```
+## 游戏项目
 
-浏览器读取时按**图片文件扩展名**识别图标，剩下的整段文字就是按钮名，因此名称里可以有空格，不需要引号。
+展示网站主人参与或制作的游戏，也包括工作室官网。
 
-多网站：
+- 工作室官网使用「去游戏官网」按钮。
+- 普通游戏项目使用「去查看」按钮。
+- 没有游戏内容时会显示「暂无游戏，敬请期待」。
+- 每个项目都可以展开查看。
 
-```ini
-web = 2
-1 = https://example.com github.svg 网站甲
-2 = https://example.org link.svg 网站乙
-```
+## 商业实体物品
 
-- 不写图标时：`web = https://example.com 按钮文字`
-- 只写图标、不写按钮名时：`web = https://example.com github.svg`
-- 多个网站时，总跳转按钮使用第一条链接的图标；弹窗内每个网站使用各自图标。
-- 兼容旧的 `icon =` 写法，但新配置建议统一使用上面的内联写法。
+展示可以购买或了解的实体产品。
 
-游戏栏额外支持工作室官网：
+- 点击「去购买」前往对应商店。
+- 有多个购买渠道时会弹出选择框。
+- 没有内容时，该栏目和导航项会自动隐藏。
 
-```ini
-x[studiowebsite]
-title = 工作室官网
-content = 介绍文字或 studio.txt
-picture = studio.jpg
-web = https://example.com studio.svg
-```
+## 个人橱窗
 
-工作室官网按钮默认文字为「去游戏官网」，普通游戏项目为「去查看」。
+展示网站主人挑选、使用或推荐的东西。
 
-## 栏目行为
+- 点击「去购买」前往相关页面。
+- 有多个渠道时会弹出选择框。
+- 没有内容时，该栏目和导航项会自动隐藏。
 
-| 栏目 | 空状态 |
-| --- | --- |
-| Bilibili 精选 | 始终显示，显示空提示 |
-| GitHub 开源项目 | 保留栏目，显示空提示 |
-| 游戏项目 | 保留栏目，整屏居中显示「暂无游戏，敬请期待」 |
-| 商业实体物品 | 整栏与导航项隐藏 |
-| 个人橱窗 | 整栏与导航项隐藏 |
+## 展开页
 
-## 语言包
+Bilibili 以外的项目卡片通常都有「展开查看」。
 
-简体中文在 `index.html` / `assets/js/app.js` 中硬编码，`lang/` 不需要简体中文文件。
+- 展开页覆盖整个屏幕，只保留网站 logo。
+- 标题在上方，返回按钮在标题上方。
+- 跳转按钮紧接正文。
+- 按 Esc 键或点击「返回」可关闭。
 
-`lang/lang-en.conf` 与 `lang/lang-zh-tw.conf` 使用同样的格式：
+## 版权声明与说明
 
-```ini
-[language]
-code = ja
-name = 日本語
-locale = ja
-dir = ltr
-order = 40
+页脚版权文字旁有两个按钮。
 
-[ui]
-nav.home = ホーム
-action.expand = 展開
-game.empty = ゲームはまだありません。
-```
+- 「点此查看此网页版权声明」：显示网站版权声明。
+- 「查看网页README」：显示当前语言对应的本使用说明。
 
-- `[language]` 是必需的；`code` 是唯一标识，`name` 显示在语言栏，`order` 控制排序。
-- `[ui]` 缺少的键自动回退到简体中文。
-- 页面内容也可以按语言覆盖：
+两者都以弹窗打开，按 Esc 或点击关闭按钮即可退出。
 
-```ini
-[mainpage]
-presentation = presentation.ja.txt
+## 旧版 / IE 页面
 
-[git.1]
-title = プロジェクト名
-content = project.ja.txt
+网站为旧版浏览器准备了单独的兼容页面。
 
-[bilibili.1]
-title = おすすめ
-```
+- 使用 IE 或旧 Trident 内核浏览器访问时，会自动进入兼容页。
+- 也可以直接访问网站地址后的 /ie。
+- 兼容页只包含主页内容：头像、介绍、社交按钮和微信公众号二维码。
+- 兼容页同样支持简体中文、繁體中文和 English。
+- 兼容页面向 Windows XP 时代的 IE，不包含动态、音乐和项目栏目。
 
-### 新增语言（静态站）
+## 浏览器建议
 
-GitHub Pages 不能动态列目录，所以语言栏读取 `lang/languages.json`。新增语言时：
+- 推荐使用最新版 Edge、Chrome、Firefox 或 Safari。
+- 直接双击本地 index.html 时，浏览器出于安全限制会阻止读取网站配置；请通过正式网址或本地静态服务器访问。
+- 网站不收集登录信息，也没有后台账户系统。
 
-1. 添加 `lang/lang-xx.conf`。
-2. 在 `lang/languages.json` 的 `languages` 数组中加入对应元数据：
+## 联系方式
 
-```json
-{
-  "code": "ja",
-  "name": "日本語",
-  "locale": "ja",
-  "dir": "ltr",
-  "order": 40,
-  "file": "lang-ja.conf"
-}
-```
+- Bilibili：网站主页按钮
+- GitHub：网站主页按钮
+- 邮箱：网站主页「个人邮箱」按钮
+- 微信公众号：网站主页二维码
 
-3. 一起提交并部署。语言栏刷新后会读取新的清单。
+感谢访问。
 
-## 页面交互
+# 個人網站使用說明
 
-- 项目卡片有「展开查看」和跳转按钮，胶囊形按钮，文字居中。
-- 展开页只保留网站 logo，返回在标题上方，跳转紧接正文。
-- 多网站使用网页内弹窗。
-- 支持 Esc 关闭、焦点约束、移动端布局与 reduced motion。
+歡迎來到諸葛蘊乂的個人網站。本頁介紹網站各個區域怎麼瀏覽、怎麼展開內容，以及站內音樂和舊版頁面的使用方式。
 
-## 注意
+> 本說明也可以透過頁腳的「查看網頁README」隨時開啟。
 
-- 所有 `.conf` 与 `.txt` 必须为 UTF-8。
-- 图片路径、txt 路径均相对于对应栏目的 content 目录。
-- `icon` 图标默认从根目录 `icon/` 查找；图片路径可包含相对目录。
-- 目前 `content/gitproduct/git.conf` 中 `rix2rol` 项目引用 `pic.jpg`，但该文件尚未放入目录，因此卡片不会显示配图；放入 `content/gitproduct/pic.jpg` 即可。
+## 頁面佈局
+
+- 桌面端：左側是固定的個人介紹，右側內容獨立向下捲動。
+- 行動端：個人介紹在上，內容依次向下排列。
+- 頂部導覽可以快速前往 B站精選、個人動態、自製音樂、開源專案、遊戲專案等欄目。
+- 點擊左上角網站 logo 可回到首頁。
+
+## 語言切換
+
+右上角語言欄支援簡體中文、繁體中文和 English。
+
+切換語言後會同時更新網站標題、頁首名稱、欄目名稱、按鈕文字和可用內容。網站會記住你上一次選擇的語言。
+
+## 主頁
+
+主頁展示圓形頭像、暱稱「諸葛蘊乂」、英文名 Esric Lee、個人介紹，以及 Bilibili、GitHub、個人信箱按鈕。
+
+### 微信公眾號
+
+把滑鼠移到「我的微信公眾號」按鈕上，二維碼會顯示在按鈕下方。
+
+也可以點擊按鈕固定顯示二維碼，再點擊頁面其他位置收起。掃碼即可關注微信公眾號。
+
+### 聯絡信箱
+
+點擊「個人信箱」會開啟郵件應用，收件地址為網站主人的 Outlook 信箱。
+
+若有要務或回饋意見，建議使用該信箱。
+
+## Bilibili 精選
+
+Bilibili 精選展示網站主人挑選的影片。
+
+- 點擊整張卡片會跳轉到對應的 Bilibili 影片。
+- 置頂內容會排在最前，並帶有「置頂」標記。
+- 卡片顯示發佈時間。
+
+## 個人動態
+
+個人動態記錄網站主人最近的想法、創作和分享。
+
+- 每張卡片顯示標題、發佈時間和摘要。
+- 點擊「展開查看」閱讀完整內容。
+- Markdown 類型動態會顯示完整排版、列表、連結、程式碼和影片。
+- 外站連結類型動態：如果支援站內展示，會在展開頁內嵌顯示原網頁；否則顯示連結文字。
+- 部分網站不允許被嵌入，此時會顯示提示，但仍可點擊原連結前往。
+
+## 自製音樂
+
+自製音樂分為「專輯」和「音樂 / MV」兩個區域。
+
+每張卡片顯示類型、標題、介紹、封面和發佈時間。
+
+### 站內播放
+
+有「站內播放」按鈕時，點擊會進入網站自建播放器。
+
+- 音訊會顯示瀏覽器原生播放控制項。
+- MV 只顯示播放畫面，不顯示播放控制項；點擊畫面可以播放或暫停。
+- 媒體檔案由網站自己的 media 目錄提供。
+
+### 站外播放
+
+有「站外播放」按鈕時，點擊會在新視窗開啟對應的外部網站。
+
+站內播放和站外播放互不影響：作品可能同時提供兩種方式，也可能只提供其中一種。
+
+### 展開查看
+
+點擊「展開查看」可以閱讀完整介紹並查看封面。展開頁中的播放按鈕與卡片一致。
+
+## GitHub 開源專案
+
+展示網站主人的開源專案。
+
+- 點擊「展開查看」查看專案完整介紹。
+- 點擊跳轉按鈕前往專案網站。
+- 一個專案有多個網站時，會彈出網站選擇框，選擇後再跳轉。
+- 卡片顯示發佈時間。
+
+## 遊戲專案
+
+展示網站主人參與或製作的遊戲，也包括工作室官網。
+
+- 工作室官網使用「去遊戲官網」按鈕。
+- 普通遊戲專案使用「去查看」按鈕。
+- 沒有遊戲內容時會顯示「暫無遊戲，敬請期待」。
+- 每個專案都可以展開查看。
+
+## 商業實體物品
+
+展示可以購買或了解的實體產品。
+
+- 點擊「去購買」前往對應商店。
+- 有多個購買渠道時會彈出選擇框。
+- 沒有內容時，該欄目和導覽項會自動隱藏。
+
+## 個人櫥窗
+
+展示網站主人挑選、使用或推薦的東西。
+
+- 點擊「去購買」前往相關頁面。
+- 有多個渠道時會彈出選擇框。
+- 沒有內容時，該欄目和導覽項會自動隱藏。
+
+## 展開頁
+
+Bilibili 以外的專案卡片通常都有「展開查看」。
+
+- 展開頁覆蓋整個畫面，只保留網站 logo。
+- 標題在上方，返回按鈕在標題上方。
+- 跳轉按鈕緊接正文。
+- 按 Esc 鍵或點擊「返回」可關閉。
+
+## 版權聲明與說明
+
+頁腳版權文字旁有兩個按鈕。
+
+- 「點此查看此網頁版權聲明」：顯示網站版權聲明。
+- 「查看網頁README」：顯示目前語言對應的本使用說明。
+
+兩者都以彈窗開啟，按 Esc 或點擊關閉按鈕即可退出。
+
+## 舊版 / IE 頁面
+
+網站為舊版瀏覽器準備了單獨的相容頁面。
+
+- 使用 IE 或舊 Trident 核心瀏覽器訪問時，會自動進入相容頁。
+- 也可以直接訪問網站地址後的 /ie。
+- 相容頁只包含主頁內容：頭像、介紹、社交按鈕和微信公眾號二維碼。
+- 相容頁同樣支援簡體中文、繁體中文和 English。
+- 相容頁面面向 Windows XP 時代的 IE，不包含動態、音樂和專案欄目。
+
+## 瀏覽器建議
+
+- 推薦使用最新版 Edge、Chrome、Firefox 或 Safari。
+- 直接雙擊本機 index.html 時，瀏覽器出於安全限制會阻止讀取網站設定；請透過正式網址或本機靜態伺服器訪問。
+- 網站不收集登入資訊，也沒有後台帳戶系統。
+
+## 聯絡方式
+
+- Bilibili：網站主頁按鈕
+- GitHub：網站主頁按鈕
+- 信箱：網站主頁「個人信箱」按鈕
+- 微信公眾號：網站主頁二維碼
+
+感謝訪問。
+
+# Personal Website User Guide
+
+Welcome to the personal website of Esric Lee. This guide explains how to browse each section, expand content, and use the on-site music player and legacy page.
+
+> You can reopen this guide at any time with the “View website README” button in the footer.
+
+## Page Layout
+
+- Desktop: the personal profile stays fixed on the left while the content scrolls on the right.
+- Mobile: the profile appears first, followed by the content.
+- The top navigation jumps to Bilibili Picks, Updates, Music, Open Source, Games, and other sections.
+- Click the site logo at the top left to return home.
+
+## Language Switching
+
+The language menu supports Simplified Chinese, Traditional Chinese, and English.
+
+Switching languages updates the site title, header, section names, buttons, and available content. The site remembers your last choice.
+
+## Home
+
+The home page shows a round avatar, the nickname “诸葛蕴乂”, the English name Esric Lee, an introduction, and Bilibili, GitHub, and email buttons.
+
+### WeChat Official Account
+
+Hover over “My WeChat Official Account” to show the QR code below the button.
+
+You can also click the button to keep the QR code open, then click elsewhere to close it. Scan the code with WeChat to follow the account.
+
+### Contact Email
+
+Click “Email Me” to open your mail app with the site owner’s Outlook address.
+
+For important matters or feedback, please use this email.
+
+## Bilibili Picks
+
+Bilibili Picks collects videos selected by the site owner.
+
+- Click the whole card to open the matching Bilibili video.
+- Pinned items appear first and carry a “Pinned” badge.
+- Each card shows its publish time.
+
+## Personal Updates
+
+Personal Updates records recent thoughts, works, and shares.
+
+- Each card shows a title, publish time, and summary.
+- Click “Expand” to read the full entry.
+- Markdown entries support formatted text, lists, links, code, and video.
+- Link entries can show the external page inside the expanded view when the site allows it; otherwise the link text is shown.
+- Some websites block embedding. A notice is shown, and the original link still works.
+
+## Self-Made Music
+
+Music is divided into Albums and Music / MV.
+
+Each card shows its type, title, description, cover, and publish time.
+
+### Play Here
+
+When a “Play Here” button is available, it opens the site’s own player.
+
+- Audio uses the browser’s native playback controls.
+- MVs show only the video frame, without playback controls. Click the frame to play or pause.
+- Media files are served from the site’s own media directory.
+
+### Play Elsewhere
+
+When a “Play Elsewhere” button is available, it opens the related external website in a new window.
+
+On-site and external playback are independent: an item may offer both, or only one.
+
+### Expand
+
+Click “Expand” to read the full description and view the cover. Playback buttons inside the expanded view behave the same way.
+
+## GitHub Projects
+
+Open-source projects by the site owner.
+
+- Click “Expand” to read the full description.
+- Click the jump button to visit the project website.
+- If a project has multiple websites, a chooser appears before opening one.
+- Cards show publish times.
+
+## Game Projects
+
+Games the site owner has worked on, including the studio website.
+
+- The studio website uses “Visit Game Site”.
+- Regular game projects use “View”.
+- When there are no games, “No games yet. Stay tuned.” is shown.
+- Every project can be expanded.
+
+## Commercial Objects
+
+Physical products available to buy or learn about.
+
+- Click “Buy” to open the shop.
+- If there are multiple channels, a chooser appears.
+- When empty, the section and its navigation item are hidden.
+
+## Personal Showcase
+
+Things the site owner has selected, used, or recommends.
+
+- Click “Buy” to open the related page.
+- If there are multiple channels, a chooser appears.
+- When empty, the section and its navigation item are hidden.
+
+## Expanded View
+
+Project cards other than Bilibili usually have an “Expand” button.
+
+- The expanded view covers the screen and keeps only the site logo.
+- The title is at the top, with the back button just above it.
+- Jump buttons follow immediately after the body text.
+- Press Esc or click “Back” to close.
+
+## Copyright and Guide
+
+Two buttons sit next to the footer copyright text.
+
+- “View website copyright notice” shows the site’s copyright notice.
+- “View website README” shows this guide in the current language.
+
+Both open as pop-ups. Press Esc or use the close button to dismiss them.
+
+## Legacy / IE Page
+
+A separate compatibility page is available for older browsers.
+
+- IE or old Trident browsers are redirected to the compatibility page automatically.
+- You can also visit /ie directly.
+- The compatibility page contains only the home page: avatar, introduction, social buttons, and the WeChat QR code.
+- It supports Simplified Chinese, Traditional Chinese, and English.
+- It targets Windows XP-era IE and does not include updates, music, or project sections.
+
+## Browser Notes
+
+- The latest Edge, Chrome, Firefox, or Safari is recommended.
+- Opening a local index.html directly may be blocked by browser security rules. Use the live site or a local static server instead.
+- The site does not collect login information and has no user account system.
+
+## Contact
+
+- Bilibili: home page button
+- GitHub: home page button
+- Email: home page “Email Me” button
+- WeChat: home page QR code
+
+Thank you for visiting.

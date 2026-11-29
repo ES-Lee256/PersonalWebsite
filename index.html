@@ -13,6 +13,9 @@
   <link rel="icon" href="icon/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
   <script>
+    if (/MSIE|Trident/i.test(navigator.userAgent)) {
+      window.location.replace('ie/');
+    }
     if (window.location.protocol === 'file:') {
       document.documentElement.setAttribute('data-file-protocol', 'true');
     }
@@ -35,7 +38,7 @@
     <a class="brand" href="#home" aria-label="诸葛蕴乂 · 个人网站">
       <span class="brand-seal" aria-hidden="true">乂</span>
       <span class="brand-copy">
-        <strong>诸葛蕴乂</strong>
+        <strong data-site-name>诸葛蕴乂</strong>
         <small data-i18n="brand.sub">个人网站</small>
       </span>
     </a>
@@ -43,6 +46,8 @@
     <nav class="site-nav" id="siteNav" aria-label="主要导航">
       <a href="#home" data-nav-section="home" data-i18n="nav.home">首页</a>
       <a href="#bilibili" data-nav-section="bilibili" data-i18n="nav.bilibili">B站精选</a>
+      <a href="#updates" data-nav-section="updates" data-i18n="nav.updates" hidden>个人动态</a>
+      <a href="#music" data-nav-section="music" data-i18n="nav.music" hidden>自制音乐</a>
       <a href="#git" data-nav-section="git" data-i18n="nav.git">开源项目</a>
       <a href="#game" data-nav-section="game" data-i18n="nav.game">游戏项目</a>
       <a href="#commercial" data-nav-section="commercial" data-i18n="nav.commercial" hidden>商业实体</a>
@@ -64,7 +69,7 @@
     </div>
   </header>
 
-  <main id="main">
+  <main id="main" class="site-layout">
     <section class="hero" id="home" aria-labelledby="heroName">
       <div class="hero-orbit hero-orbit--outer" aria-hidden="true"></div>
       <div class="hero-orbit hero-orbit--inner" aria-hidden="true"></div>
@@ -88,6 +93,7 @@
 
         <h1 class="hero-name" id="heroName">诸葛蕴乂</h1>
         <p class="hero-eng" id="heroEng">Esric Lee</p>
+        <div class="wechat-area" id="wechatArea"></div>
         <p class="hero-intro" id="heroIntro">你好，我是诸葛蕴乂。这里是我的个人网站，用来归档开源项目、游戏作品，以及一些实体与个人选物。欢迎随处看看，也欢迎通过 Bilibili 或 GitHub 找到我。</p>
 
         <div class="social-links" id="socialLinks" aria-label="社交账户"></div>
@@ -102,6 +108,7 @@
       </a>
     </section>
 
+    <div class="content-column">
     <section class="section section--bilibili" id="bilibili" data-section="bilibili" aria-labelledby="bilibiliTitle">
       <div class="section-head">
         <div class="section-index" aria-hidden="true">
@@ -125,10 +132,44 @@
       </div>
     </section>
 
-    <section class="section section--git" id="git" data-section="git" aria-labelledby="gitTitle">
+    <section class="section section--updates" id="updates" data-section="updates" aria-labelledby="updatesTitle" hidden>
       <div class="section-head">
         <div class="section-index" aria-hidden="true">
           <span>02</span>
+          <i></i>
+        </div>
+        <div class="section-heading">
+          <p class="section-kicker" id="updatesKicker">JOURNAL</p>
+          <h2 id="updatesTitle">个人动态</h2>
+        </div>
+        <p class="section-desc" id="updatesDesc">最近在做什么、想什么，以及一些随手记录。</p>
+      </div>
+      <div class="project-grid updates-grid" id="updatesGrid" aria-busy="true">
+        <p class="loading-line">正在读取配置…</p>
+      </div>
+    </section>
+
+    <section class="section section--music" id="music" data-section="music" aria-labelledby="musicTitle" hidden>
+      <div class="section-head">
+        <div class="section-index" aria-hidden="true">
+          <span>03</span>
+          <i></i>
+        </div>
+        <div class="section-heading">
+          <p class="section-kicker" id="musicKicker">SOUND</p>
+          <h2 id="musicTitle">自制音乐</h2>
+        </div>
+        <p class="section-desc" id="musicDesc">自己做的音乐、专辑与 MV。</p>
+      </div>
+      <div class="music-content" id="musicGrid" aria-busy="true">
+        <p class="loading-line">正在读取配置…</p>
+      </div>
+    </section>
+
+    <section class="section section--git" id="git" data-section="git" aria-labelledby="gitTitle">
+      <div class="section-head">
+        <div class="section-index" aria-hidden="true">
+          <span>04</span>
           <i></i>
         </div>
         <div class="section-heading">
@@ -145,7 +186,7 @@
     <section class="section section--game" id="game" data-section="game" aria-labelledby="gameTitle">
       <div class="section-head">
         <div class="section-index" aria-hidden="true">
-          <span>03</span>
+          <span>05</span>
           <i></i>
         </div>
         <div class="section-heading">
@@ -162,7 +203,7 @@
     <section class="section section--commercial" id="commercial" data-section="commercial" aria-labelledby="commercialTitle" hidden>
       <div class="section-head">
         <div class="section-index" aria-hidden="true">
-          <span>04</span>
+          <span>06</span>
           <i></i>
         </div>
         <div class="section-heading">
@@ -177,7 +218,7 @@
     <section class="section section--showcase" id="showcase" data-section="showcase" aria-labelledby="showcaseTitle" hidden>
       <div class="section-head">
         <div class="section-index" aria-hidden="true">
-          <span>05</span>
+          <span>07</span>
           <i></i>
         </div>
         <div class="section-heading">
@@ -188,12 +229,19 @@
       </div>
       <div class="project-grid" id="showcaseGrid" aria-busy="true"></div>
     </section>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="footer-brand">
       <span class="footer-seal" aria-hidden="true">乂</span>
-      <p>© <span id="copyrightYear">2026</span> Esric Lee · <span data-i18n="footer.rights">保留所有权利。</span></p>
+      <div class="footer-legal">
+        <p>© <span id="copyrightYear">2026</span> Esric Lee · <span data-i18n="footer.rights">保留所有权利。</span></p>
+        <div class="footer-info-links">
+          <button class="footer-info-link" type="button" data-info="license" data-i18n="footer.licenseLink">点此查看此网页版权声明</button>
+          <button class="footer-info-link" type="button" data-info="readme" data-i18n="footer.readmeLink">查看网页README</button>
+        </div>
+      </div>
     </div>
   </footer>
 
@@ -203,7 +251,7 @@
       <a class="brand brand--overlay" href="#home" id="detailBrand" data-close-detail>
         <span class="brand-seal" aria-hidden="true">乂</span>
         <span class="brand-copy">
-          <strong>诸葛蕴乂</strong>
+          <strong data-site-name>诸葛蕴乂</strong>
           <small data-i18n="brand.sub">个人网站</small>
         </span>
       </a>
@@ -223,6 +271,7 @@
 
         <p class="detail-kicker" id="detailKicker"></p>
         <h2 class="detail-title" id="detailTitle"></h2>
+        <p class="detail-time" id="detailTime" hidden></p>
         <div class="detail-body" id="detailBody"></div>
         <div class="detail-actions" id="detailActions"></div>
 
@@ -246,6 +295,21 @@
       <h2 id="linkModalTitle">选择要前往的网站</h2>
       <p class="modal-hint" id="linkModalHint"></p>
       <div class="link-list" id="linkList"></div>
+    </div>
+  </div>
+
+  <!-- LICENSE / README 文書弹窗 -->
+  <div class="modal info-modal" id="infoModal" hidden>
+    <div class="modal-backdrop" data-close-info></div>
+    <div class="info-panel" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+      <button class="modal-close" type="button" data-close-info aria-label="关闭">
+        <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="m5 5 10 10M15 5 5 15"></path>
+        </svg>
+      </button>
+      <p class="modal-kicker">DOCUMENT</p>
+      <h2 id="infoTitle"></h2>
+      <div class="info-body" id="infoBody"></div>
     </div>
   </div>
 
