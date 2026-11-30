@@ -606,6 +606,19 @@ html[data-file-protocol="true"] .file-protocol-warning {
   text-indent: 0.37em;
 }
 
+.hero-zi {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: clamp(0.78rem, 1.2vw, 0.9rem);
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+}
+
+.hero-zi:empty {
+  display: none;
+}
+
 .hero-intro {
   width: min(590px, 100%);
   margin: 30px auto 0;
@@ -1896,6 +1909,14 @@ a.bili-card {
   border-bottom-color: var(--accent);
 }
 
+.footer-compat-note {
+  flex-basis: 100%;
+  margin: 1px 0 0;
+  color: var(--muted);
+  font-size: 0.65rem;
+  line-height: 1.6;
+}
+
 .footer-seal {
   display: grid;
   place-items: center;
@@ -2289,9 +2310,11 @@ a.bili-card {
 .info-panel {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
   width: min(920px, 100%);
   max-height: calc(100svh - 44px);
-  overflow-y: auto;
+  overflow: hidden;
   padding: clamp(28px, 5vw, 48px);
   border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 28px;
@@ -2311,7 +2334,12 @@ a.bili-card {
 }
 
 .info-body {
+  flex: 1 1 auto;
+  min-height: 0;
   margin-top: 24px;
+  padding-right: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .license-text {
@@ -3134,6 +3162,41 @@ a.bili-card {
 
   .card-actions {
     grid-template-columns: 1fr;
+  }
+}
+
+/* English uses the Latin name as the single large identity line. */
+html[data-site-language="en-US"] .hero-name,
+html[data-site-language="en-US"] .hero-zi {
+  display: none;
+}
+
+html[data-site-language="en-US"] .hero-eng {
+  margin: 4px 0 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(2.2rem, 6.5vw, 3.6rem);
+  font-weight: 500;
+  letter-spacing: 0.035em;
+  line-height: 1.05;
+  text-indent: 0.035em;
+  white-space: nowrap;
+}
+
+@media (min-width: 1150px) {
+  html[data-site-language="en-US"] .hero-eng {
+    margin-top: 2px;
+    font-size: clamp(1.85rem, 2.65vw, 2.4rem);
+    letter-spacing: 0.03em;
+    text-indent: 0.03em;
+  }
+}
+
+@media (max-width: 620px) {
+  html[data-site-language="en-US"] .hero-eng {
+    font-size: clamp(2rem, 9vw, 3rem);
+    letter-spacing: 0.03em;
+    text-indent: 0.03em;
   }
 }
 

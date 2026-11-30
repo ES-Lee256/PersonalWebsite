@@ -1,6 +1,6 @@
 /**
  * app.js — 读取 conf、发现语言包并渲染整个个人网站。
- * 没有框架，没有构建步骤；所有内容均来自 content/ 与 lang/。
+ * 没有框架，没有构建步骤；内容来自 content/，语言包来自各语言目录。
  */
 
 import { getSection, parseConf } from './conf.js';
@@ -14,16 +14,32 @@ import {
 } from './content.js';
 import { extractMarkdownTitle, markdownToPlainText, renderMarkdown } from './markdown.js';
 
-const BASE_URL = new URL('./', document.baseURI);
-const LANGUAGE_STORAGE_KEY = 'zhuge-site-language';
+const SITE_ROOT = document.documentElement.dataset.siteRoot || './';
+const BASE_URL = new URL(SITE_ROOT, document.baseURI);
 const DEFAULT_CODE = 'zh-CN';
 
-// README.md contains three languages in this order. Update the end line of
-// each range if the document is edited.
+// README.md contains three languages in this order. The marker headings are
+// excluded from the modal output. Update these ranges if the document changes.
 const README_LANGUAGE_RANGES = {
-  'zh-CN': [1, 154],
-  'zh-TW': [155, 308],
-  en: [309, 461],
+  'zh-CN': [1, 156],
+  'zh-TW': [157, 312],
+  'en-US': [313, 467],
+};
+
+const README_SECTION_MARKERS = /^\s*#{1,6}\s*(?:简体中文部分|繁體中文部分|English Part)\s*$/i;
+
+// LICENSE shares the first three lines with every language. The language
+// ranges include the separating blank lines so the modal keeps its spacing.
+const LICENSE_LANGUAGE_RANGES = {
+  'zh-CN': [[1, 7]],
+  'zh-TW': [
+    [1, 3],
+    [7, 11],
+  ],
+  'en-US': [
+    [1, 3],
+    [11, 14],
+  ],
 };
 
 const DEFAULT_LANGUAGE = {
@@ -32,20 +48,11 @@ const DEFAULT_LANGUAGE = {
   locale: 'zh-CN',
   dir: 'ltr',
   order: -1,
-  file: '',
   path: '',
+  conf: '',
 };
 
 const SECTION_DEFS = [
-  {
-    id: 'bilibili',
-    folder: 'content/bilibili',
-    file: 'bilibili.conf',
-    metaSection: 'bilibili',
-    kind: 'bilibili',
-    emptyKey: 'bilibili.empty',
-    hideWhenEmpty: false,
-  },
   {
     id: 'updates',
     folder: 'content/updates',
@@ -53,6 +60,15 @@ const SECTION_DEFS = [
     metaSection: 'updates',
     kind: 'updates',
     emptyKey: 'updates.empty',
+    hideWhenEmpty: false,
+  },
+  {
+    id: 'bilibili',
+    folder: 'content/bilibili',
+    file: 'bilibili.conf',
+    metaSection: 'bilibili',
+    kind: 'bilibili',
+    emptyKey: 'bilibili.empty',
     hideWhenEmpty: false,
   },
   {
@@ -207,6 +223,7 @@ const ZH_CN = {
   'footer.rights': '保留所有权利。',
   'footer.licenseLink': '点此查看此网页版权声明',
   'footer.readmeLink': '查看网页README',
+  'footer.compatNote': '本网站使用 JavaScript，请启用该功能。若要体验完整版，请不要使用 IE。',
   'info.licenseTitle': '网页版权声明',
   'info.readmeTitle': '网页使用说明',
   'info.loading': '正在读取…',
@@ -240,6 +257,7 @@ const dom = {};
 boot();
 
 async function boot() {
+  normalizeSimplifiedEntry();
   cacheDom();
   bindStaticEvents();
   setupRevealObserver();
@@ -266,6 +284,7 @@ function cacheDom() {
   dom.avatarFallback = byId('avatarFallback');
   dom.heroName = byId('heroName');
   dom.heroEng = byId('heroEng');
+  dom.heroZi = byId('heroZi');
   dom.heroIntro = byId('heroIntro');
   dom.socialLinks = byId('socialLinks');
   dom.wechatArea = byId('wechatArea');
@@ -312,12 +331,8 @@ function cacheDom() {
 }
 
 function bindStaticEvents() {
-  dom.langSelect.addEventListener('change', async (event) => {
-    const code = event.target.value;
-    const ok = await setLanguage(code);
-    if (!ok) {
-      dom.langSelect.value = state.language?.code ?? DEFAULT_CODE;
-    }
+  dom.langSelect.addEventListener('change', (event) => {
+    navigateToLanguage(event.target.value);
   });
 
   const refreshLanguagesSoon = () => {
@@ -371,6 +386,46 @@ function bindStaticEvents() {
   });
 }
 
+function normalizeSimplifiedEntry() {
+  const declared = String(document.documentElement.dataset.siteLanguage ?? '').trim();
+  if (declared && declared !== DEFAULT_CODE) {
+    return;
+  }
+
+  const url = new URL(window.location.href);
+  const requested = (url.searchParams.get('lang') ?? '').toLowerCase();
+  if (requested !== 'zh-cn' && requested !== 'zh_cn') {
+    return;
+  }
+
+  url.searchParams.delete('lang');
+  const clean = `${url.pathname}${url.search}${url.hash}`;
+  if (clean !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+    try {
+      window.history.replaceState(null, '', clean);
+    } catch {
+      // file:// 等环境下可能不允许修改地址，忽略即可。
+    }
+  }
+}
+
+function navigateToLanguage(code) {
+  if (code === state.language?.code) {
+    dom.langSelect.value = state.language.code;
+    return;
+  }
+
+  const target = state.languages.find((language) => language.code === code);
+  if (!target) {
+    dom.langSelect.value = state.language?.code ?? DEFAULT_CODE;
+    return;
+  }
+
+  const url = new URL(target.path, BASE_URL);
+  url.hash = window.location.hash;
+  window.location.assign(url.href);
+}
+
 /* --------------------------------------------------------------------------
    Language discovery
    -------------------------------------------------------------------------- */
@@ -404,7 +459,7 @@ async function refreshLanguageOptions() {
 async function fetchLanguageIndex() {
   // GitHub Pages 是纯静态托管，语言列表来自随站点一起部署的清单文件。
   try {
-    const response = await fetch(new URL('lang/languages.json', BASE_URL), { cache: 'no-store' });
+    const response = await fetch(new URL('languages.json', BASE_URL), { cache: 'no-store' });
     if (!response.ok) {
       return [];
     }
@@ -416,28 +471,48 @@ async function fetchLanguageIndex() {
   }
 }
 
+function normalizeLanguagePath(value) {
+  const raw = String(value ?? '').trim();
+  if (!raw || raw === '/') {
+    return '';
+  }
+  const clean = raw.replace(/\\/g, '/').replace(/^\.?\//, '').replace(/^\/+/, '');
+  if (!clean) {
+    return '';
+  }
+  return clean.endsWith('/') ? clean : `${clean}/`;
+}
+
+function normalizeLanguageConf(value, path) {
+  const raw = String(value ?? '').trim().replace(/\\/g, '/').replace(/^\.?\//, '');
+  if (raw) {
+    return raw;
+  }
+  return path ? `${path}language.conf` : '';
+}
+
 function mergeLanguages(items) {
-  const languages = [DEFAULT_LANGUAGE];
+  const languages = [{ ...DEFAULT_LANGUAGE }];
   const seen = new Set([DEFAULT_CODE]);
 
   for (const item of Array.isArray(items) ? items : []) {
     const code = String(item?.code ?? '').trim();
-    const file = String(item?.file ?? '').replace(/\\/g, '/').split('/').pop();
-    if (!code || !file || !/\.conf$/i.test(file) || seen.has(code)) {
+    if (!code || seen.has(code)) {
       continue;
     }
     seen.add(code);
     const locale = String(item?.locale ?? code).trim() || code;
     const dir = String(item?.dir ?? '').toLowerCase() === 'rtl' ? 'rtl' : 'ltr';
     const orderNumber = Number(item?.order);
+    const path = normalizeLanguagePath(item?.path ?? `${code.toLowerCase()}/`);
     languages.push({
       code,
       name: String(item?.name ?? code).trim() || code,
       locale,
       dir,
       order: Number.isFinite(orderNumber) ? orderNumber : 999,
-      file,
-      path: new URL(`lang/${encodeURIComponent(file)}`, BASE_URL).href,
+      path,
+      conf: normalizeLanguageConf(item?.conf, path),
     });
   }
 
@@ -469,31 +544,32 @@ function renderLanguageOptions() {
 }
 
 function chooseInitialLanguage() {
-  const available = new Set(state.languages.map((language) => language.code));
-  let saved = '';
-  try {
-    saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY) ?? '';
-  } catch {
-    // 隐私模式下 localStorage 可能被禁用。
-  }
-  if (saved && available.has(saved)) {
-    return saved;
+  const declared = String(document.documentElement.dataset.siteLanguage ?? '').trim();
+  if (state.languages.some((language) => language.code === declared)) {
+    return declared;
   }
 
-  // 简体中文是网站的第一语言，也是首次访问的默认语言。
-  return DEFAULT_CODE;
+  const currentPath = window.location.pathname.replace(/index\.html$/i, '');
+  const matched = state.languages.find((language) => {
+    if (!language.path) {
+      return false;
+    }
+    try {
+      return currentPath.startsWith(new URL(language.path, BASE_URL).pathname);
+    } catch {
+      return false;
+    }
+  });
+  return matched?.code ?? DEFAULT_CODE;
 }
 
 async function loadLanguageConf(language) {
-  if (language.code === DEFAULT_CODE) {
+  if (!language.conf) {
     return parseConf('');
   }
-  if (!language.path) {
-    throw new Error('Missing language path');
-  }
-  const response = await fetch(language.path, { cache: 'no-store' });
+  const response = await fetch(new URL(language.conf, BASE_URL), { cache: 'no-store' });
   if (!response.ok) {
-    throw new Error(`Language HTTP ${response.status}`);
+    throw new Error(`Language HTTP ${response.status} for ${language.conf}`);
   }
   return parseConf(await response.text());
 }
@@ -519,12 +595,6 @@ async function setLanguage(code, options = {}) {
   const token = ++state.renderToken;
   state.language = target;
   state.langConf = languageConf;
-
-  try {
-    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, target.code);
-  } catch {
-    // 忽略隐私模式下的存储错误。
-  }
 
   document.documentElement.lang = target.locale || target.code;
   document.documentElement.dir = target.dir || 'ltr';
@@ -700,6 +770,7 @@ async function buildHeroData() {
     ...merged,
     nickname: String(merged.nickname ?? '').trim() || '诸葛蕴乂',
     engname: String(merged.engname ?? '').trim(),
+    zi: String(merged.zi ?? '').trim(),
     avatar: String(merged.avatar ?? '').trim() || 'avatar.jpg',
     presentation,
     bilibili: String(merged.bilibili ?? '').trim(),
@@ -743,6 +814,9 @@ function renderHero(hero) {
 
   dom.heroName.textContent = hero.nickname;
   dom.heroEng.textContent = hero.engname;
+  if (dom.heroZi) {
+    dom.heroZi.textContent = hero.zi ? `字${hero.zi}` : '';
+  }
   dom.heroIntro.innerHTML = textToHtml(hero.presentation);
   dom.socialLinks.replaceChildren();
 
@@ -1415,7 +1489,7 @@ function buildPlayerHref(item, type, mode) {
   if (poster) {
     params.set('poster', poster);
   }
-  return `player.html?${params.toString()}`;
+  return new URL(`player.html?${params.toString()}`, BASE_URL).href;
 }
 
 async function prepareMusicItems(definition) {
@@ -2113,6 +2187,16 @@ function closeLinkModal(options = {}) {
    LICENSE / README document modal
    -------------------------------------------------------------------------- */
 
+function sliceLineRanges(lines, ranges) {
+  return ranges
+    .map(([start, end]) => {
+      const from = Math.max(1, Number(start) || 1);
+      const to = Math.min(lines.length, Number(end) || lines.length);
+      return lines.slice(from - 1, to).join('\n');
+    })
+    .join('\n');
+}
+
 async function openInfoModal(type, trigger) {
   if (!['license', 'readme'].includes(type)) {
     return;
@@ -2127,6 +2211,7 @@ async function openInfoModal(type, trigger) {
     type === 'license' ? t('info.licenseTitle') : t('info.readmeTitle');
   dom.infoBody.className = 'info-body';
   dom.infoBody.textContent = t('info.loading');
+  dom.infoBody.scrollTop = 0;
   dom.infoModal.hidden = false;
   syncPageInert();
   syncBodyLock();
@@ -2140,18 +2225,22 @@ async function openInfoModal(type, trigger) {
     }
 
     dom.infoBody.replaceChildren();
+    const lines = text.split(/\r?\n/);
     if (type === 'license') {
+      const ranges =
+        LICENSE_LANGUAGE_RANGES[state.language?.code] ?? LICENSE_LANGUAGE_RANGES[DEFAULT_CODE];
+      const selected = sliceLineRanges(lines, ranges);
       const pre = document.createElement('pre');
       pre.className = 'license-text';
-      pre.textContent = text.trim();
+      pre.textContent = selected;
       dom.infoBody.append(pre);
     } else {
-      const lines = text.split(/\r?\n/);
       const range =
         README_LANGUAGE_RANGES[state.language?.code] ?? README_LANGUAGE_RANGES[DEFAULT_CODE];
-      const start = Math.max(1, range[0]);
-      const end = Math.min(lines.length, range[1]);
-      const selected = lines.slice(start - 1, end).join('\n');
+      const selected = lines
+        .slice(Math.max(1, range[0]) - 1, Math.min(lines.length, range[1]))
+        .filter((line) => !README_SECTION_MARKERS.test(line))
+        .join('\n');
       dom.infoBody.classList.add('markdown-body');
       dom.infoBody.innerHTML = renderMarkdown(selected);
     }

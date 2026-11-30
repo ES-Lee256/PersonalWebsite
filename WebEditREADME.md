@@ -6,13 +6,20 @@
 
 ## 网站入口
 
-`index.html` 是网站唯一主入口。
+网站按语言拆分为三个入口：
+
+- `/`：简体中文，根目录 `index.html`
+- `/zh-tw/`：繁体中文，`zh-tw/index.html`
+- `/en-us/`：英文，`en-us/index.html`
+
+简体中文入口不带语言后缀。用户访问 `/zh-cn/` 时，会通过 `zh-cn/index.html` 自动跳回 `/`。
 
 - 桌面端：左侧固定个人介绍，右侧内容向下滚动。
 - 移动端：恢复为上下排列。
 - 版权标注旁有「点此查看此网页版权声明」和「查看网页README」两个按钮，均以弹窗显示。
-- 站内播放器是 `player.html`。
-- IE / 旧版 Windows XP 浏览器会自动跳转到 `ie/`，也可以直接访问 `/ie`。
+- 站内播放器是根目录的 `player.html`。
+- IE / 旧版 Windows XP 浏览器会自动跳转到 `ie/?detected=1`，并显示独立笔记；直接访问 `/ie` 则不显示笔记。
+- 三个入口都在 `<head>` 中声明了 `canonical` 和互相指向的 `hreflang`，便于搜索引擎识别语言版本。
 
 ## 修改主页
 
@@ -22,7 +29,8 @@
 [mainpage]
 avatar = avatar.jpg
 nickname = 诸葛蕴乂
-engname = Esric Lee
+engname = Esric Yu-Nhe Lee
+zi = 縕乂
 presentation = presentation.txt
 bilibili = https://space.bilibili.com/1354234599
 bicon = bilibili.svg
@@ -36,7 +44,8 @@ wicon = wechat.svg
 
 - `avatar`：圆形头像，相对于 `content/mainpage/`。
 - `nickname`：中文昵称。
-- `engname`：英文名。
+- `engname`：英文全名，当前为 `Esric Yu-Nhe Lee`。
+- `zi`：中文表字，当前显示为「字縕乂」；英文模式会隐藏。
 - `presentation`：个人介绍文件。
 - `bilibili`、`github`、`email`：社交按钮；留空则隐藏。
 - `wechat`：微信公众号二维码，当前为 `Official.png`。
@@ -225,23 +234,53 @@ web = 2
 
 ## 语言切换
 
-简体中文是硬编码的第一语言。繁体中文和英文来自：
+简体中文是根目录的默认语言。繁体中文和英文分别放在：
 
-- `lang/lang-zh-tw.conf`
-- `lang/lang-en.conf`
+- `zh-tw/language.conf`
+- `en-us/language.conf`
+
+每个语言入口的 HTML 都有：
+
+- `data-site-language`：当前语言代码
+- `data-site-root="../"`：语言页相对站点根目录的位置
+- 已翻译的静态标题、导航、主页介绍和栏目标题，供爬虫直接读取
+- `canonical` 与 `hreflang` 链接
+
+右上角语言切换现在会跳转到对应的语言入口，并在切换时保留当前 `#` 锚点。语言选择不再写入 `localStorage`，所以根目录始终是简体中文。
 
 语言包可以修改：
 
-- `[language]`：`code`、`name`、`locale`、`order`
+- `[language]`：`code`、`name`、`locale`、`dir`、`order`
 - `[ui]`：界面文字和站点名称
 - `[mainpage]`：对应语言的主页介绍文件
 - `[git.1]`、`[music.1]` 等：项目标题和正文翻译
 
-页面内容中的中文可以保持原样；缺少的翻译会自动回退到简体中文。
+缺少的界面翻译会自动回退到简体中文。
+
+语言注册表在根目录的 `languages.json`：
+
+```json
+{
+  "code": "zh-TW",
+  "name": "繁體中文",
+  "locale": "zh-Hant-TW",
+  "dir": "ltr",
+  "order": 20,
+  "path": "zh-tw/",
+  "conf": "zh-tw/language.conf"
+}
+```
+
+`path` 是语言入口目录，`conf` 是语言包路径。
 
 ### 新增语言
 
-GitHub Pages 不能动态列目录，因此还需在 `lang/languages.json` 的 `languages` 数组中加入：
+以新增日语为例：
+
+1. 复制一个现有语言目录为 `ja/`，例如 `en-us/`。
+2. 将 `ja/index.html` 的 `lang` 改为 `ja`，`data-site-language` 改为 `ja`，并翻译静态标题、导航和主页介绍。
+3. 将 `ja/language.conf` 的 `[language]` 改为 `code = ja`、`name = 日本語`、`locale = ja`、`order = 40`。
+4. 在根目录 `languages.json` 的 `languages` 数组中加入：
 
 ```json
 {
@@ -250,11 +289,15 @@ GitHub Pages 不能动态列目录，因此还需在 `lang/languages.json` 的 `
   "locale": "ja",
   "dir": "ltr",
   "order": 40,
-  "file": "lang-ja.conf"
+  "path": "ja/",
+  "conf": "ja/language.conf"
 }
 ```
 
-然后把 conf 和 JSON 一起提交。
+5. 在根目录和所有已有语言入口的 `<head>` 中加入指向 `https://www.esriclee.com/ja/` 的 `hreflang`，并更新 `sitemap.xml`。
+6. 如果希望 README 弹窗也支持日语，在 `README.md` 增加日语段落，并在 `assets/js/app.js` 的 `README_LANGUAGE_RANGES` 中登记行范围。
+
+新增语言后，右上角语言菜单会自动从 `languages.json` 读取并显示它。
 
 ## 版权声明和 README 弹窗
 
@@ -269,27 +312,72 @@ GitHub Pages 不能动态列目录，因此还需在 `lang/languages.json` 的 `
 
 `README.md` 按以下顺序存放三种语言：
 
-- 简体中文：第 1–154 行
-- 繁体中文：第 155–308 行
-- English：第 309–461 行
+- 简体中文：第 1–156 行
+- 繁体中文：第 157–312 行
+- English：第 313–467 行
+
+每个语言段前的 `# 简体中文部分`、`# 繁體中文部分`、`# English Part` 是 README 原文的排版标识；网页弹窗会在渲染前过滤这些行，不显示在对应语言的说明里。
 
 代码中的范围在 `assets/js/app.js` 的 `README_LANGUAGE_RANGES`。如果增删 README 内容，需要同步修改这三个行范围和上面的说明。
 
+### LICENSE 分语言行范围
+
+`LICENSE` 的前两行和第三行空行在每个语言视图中都会显示，语言行范围也会包含必要的分隔空行：
+
+- 简体中文：第 1–7 行
+- 繁体中文：第 1–3 行 + 第 7–11 行
+- English：第 1–3 行 + 第 11–14 行
+
+代码中的范围在 `assets/js/app.js` 的 `LICENSE_LANGUAGE_RANGES`。修改 LICENSE 后要同步更新。
+
 ## IE / 旧浏览器兼容页
 
-- 检测到 IE 或 Trident 内核时，自动跳转到 `ie/`。
-- 用户也可以直接访问 `/ie`。
-- `ie/index.html` 是独立的旧版页面，只包含主页内容：
+- 检测到 IE 或 Trident 内核时，主站会跳转到 `ie/?detected=1`。
+- 用户直接访问 `/ie` 时不会显示笔记区。
+- `ie/index.html` 是独立的旧版页面，包含主页内容：
   - 头像
   - 中英文名
   - 三语个人介绍
   - Bilibili、GitHub、邮箱
   - 微信公众号按钮与二维码
   - 三语切换
+  - 仅在自动检测进入时显示的站内笔记
 - 所有内容已写入该 HTML，不读取任何 conf。
 - 图片位于 `ie/avatar.jpg`、`ie/official.png`。
 - 使用 HTML 4.01 和旧式 CSS / JavaScript，面向 Windows XP 的 IE。
-- IE 页面不包含动态、音乐、项目等内容。
+- IE 页面不包含主站动态、音乐、项目等内容。
+
+### IE 独立笔记
+
+笔记和主站的个人动态完全无关，是单独的静态帖子系统。
+
+- 帖子文件放在 `ie/note/`，每个帖子就是一个完整 HTML。
+- 示例：`ie/note/example.html`。
+- 帖子名单写在 `ie/index.html` 的 `IE_NOTES` 数组里：
+
+```javascript
+var IE_NOTES = [
+  {
+    file: "example.html",
+    title: "IE 兼容页的第一篇笔记",
+    time: "2026-11-30 23:20"
+  }
+];
+```
+
+新增帖子：
+
+1. 在 `ie/note/` 新建一个 HTML，正文可以完全独立排版。
+2. 在 `IE_NOTES` 里增加一条，填写 `file`、`title`、`time`。
+3. 保存后即可在 IE 兼容页看到。
+
+显示与展开：
+
+- 只有 URL 带 `?detected=1`（主站检测到 IE 后自动跳转）时才显示笔记区。
+- 直接输入 `/ie` 或 `/ie/` 不显示笔记。
+- 点击「展开」会在下方的 iframe 中打开帖子，不离开 IE 兼容页。
+- 按钮使用 `ie/note/button.gif` 的蓝色渐变和旧式 bevelled 边框，避免依赖 Windows XP IE 不支持的圆角、阴影等新 CSS。
+- 按钮底图是 `ie/note/button.gif`，不要删除。
 
 ## 静态部署
 
@@ -319,5 +407,6 @@ python -m http.server 8000
 - 音乐媒体放在根目录 `media/`。
 - 微信公众号二维码文件名当前为 `Official.png`（GitHub Pages 区分大小写）。
 - 更新头像或二维码后，若要同步 IE 页面，还要替换 `ie/avatar.jpg` 与 `ie/official.png`。
-- 新增语言时不要忘记 `languages.json`。
+- 新增语言时不要忘记根目录 `languages.json`、对应语言目录的 `index.html`、`hreflang` 和 `sitemap.xml`。
+- 修改根目录 `index.html` 的公共结构后，也要同步三个语言入口的 HTML；语言页的静态资源路径使用 `../` 前缀。
 - 修改后直接提交并等待 GitHub Pages 发布即可。

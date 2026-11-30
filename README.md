@@ -1,3 +1,5 @@
+# 简体中文部分
+
 # 个人网站使用说明
 
 欢迎来到诸葛蕴乂的个人网站。本页介绍网站各个区域怎么浏览、怎么展开内容，以及站内音乐和旧版页面的使用方式。
@@ -8,18 +10,18 @@
 
 - 桌面端：左侧是固定的个人介绍，右侧内容独立向下滚动。
 - 移动端：个人介绍在上，内容依次向下排列。
-- 顶部导航可以快速前往 B站精选、个人动态、自制音乐、开源项目、游戏项目等栏目。
+- 顶部导航可以快速前往个人动态、B站精选、自制音乐、开源项目、游戏项目等栏目。
 - 点击左上角网站 logo 可回到首页。
 
 ## 语言切换
 
 右上角语言栏支持简体中文、繁體中文和 English。
 
-切换语言后会同时更新网站标题、页头名称、栏目名称、按钮文字和可用内容。网站会记住你上一次选择的语言。
+切换语言后会同时更新网站标题、页头名称、栏目名称、按钮文字和可用内容。不同语言有各自的网址：简体中文在 `/`，繁体中文在 `/zh-tw/`，英文在 `/en-us/`。
 
 ## 主页
 
-主页展示圆形头像、昵称「诸葛蕴乂」、英文名 Esric Lee、个人介绍，以及 Bilibili、GitHub、个人邮箱按钮。
+主页展示圆形头像、昵称「诸葛蕴乂」、表字「字縕乂」、英文名 Esric Yu-Nhe Lee、个人介绍，以及 Bilibili、GitHub、个人邮箱按钮。
 
 ### 微信公众号
 
@@ -132,8 +134,8 @@ Bilibili 以外的项目卡片通常都有「展开查看」。
 网站为旧版浏览器准备了单独的兼容页面。
 
 - 使用 IE 或旧 Trident 内核浏览器访问时，会自动进入兼容页。
-- 也可以直接访问网站地址后的 /ie。
-- 兼容页只包含主页内容：头像、介绍、社交按钮和微信公众号二维码。
+- 直接访问 /ie 时不显示笔记；只有从主站检测到 IE 后自动跳转才显示。
+- 兼容页包含主页内容；自动进入时还会显示独立的站内笔记。
 - 兼容页同样支持简体中文、繁體中文和 English。
 - 兼容页面向 Windows XP 时代的 IE，不包含动态、音乐和项目栏目。
 
@@ -152,6 +154,8 @@ Bilibili 以外的项目卡片通常都有「展开查看」。
 
 感谢访问。
 
+# 繁體中文部分
+
 # 個人網站使用說明
 
 歡迎來到諸葛蘊乂的個人網站。本頁介紹網站各個區域怎麼瀏覽、怎麼展開內容，以及站內音樂和舊版頁面的使用方式。
@@ -162,18 +166,18 @@ Bilibili 以外的项目卡片通常都有「展开查看」。
 
 - 桌面端：左側是固定的個人介紹，右側內容獨立向下捲動。
 - 行動端：個人介紹在上，內容依次向下排列。
-- 頂部導覽可以快速前往 B站精選、個人動態、自製音樂、開源專案、遊戲專案等欄目。
+- 頂部導覽可以快速前往個人動態、B站精選、自製音樂、開源專案、遊戲專案等欄目。
 - 點擊左上角網站 logo 可回到首頁。
 
 ## 語言切換
 
 右上角語言欄支援簡體中文、繁體中文和 English。
 
-切換語言後會同時更新網站標題、頁首名稱、欄目名稱、按鈕文字和可用內容。網站會記住你上一次選擇的語言。
+切換語言後會同時更新網站標題、頁首名稱、欄目名稱、按鈕文字和可用內容。不同語言有各自的網址：簡體中文在 `/`，繁體中文在 `/zh-tw/`，英文在 `/en-us/`。
 
 ## 主頁
 
-主頁展示圓形頭像、暱稱「諸葛蘊乂」、英文名 Esric Lee、個人介紹，以及 Bilibili、GitHub、個人信箱按鈕。
+主頁展示圓形頭像、暱稱「諸葛蘊乂」、表字「字縕乂」、英文名 Esric Yu-Nhe Lee、個人介紹，以及 Bilibili、GitHub、個人信箱按鈕。
 
 ### 微信公眾號
 
@@ -286,8 +290,8 @@ Bilibili 以外的專案卡片通常都有「展開查看」。
 網站為舊版瀏覽器準備了單獨的相容頁面。
 
 - 使用 IE 或舊 Trident 核心瀏覽器訪問時，會自動進入相容頁。
-- 也可以直接訪問網站地址後的 /ie。
-- 相容頁只包含主頁內容：頭像、介紹、社交按鈕和微信公眾號二維碼。
+- 直接訪問 /ie 時不顯示筆記；只有從主站偵測到 IE 後自動跳轉才顯示。
+- 相容頁包含主頁內容；自動進入時還會顯示獨立的站內筆記。
 - 相容頁同樣支援簡體中文、繁體中文和 English。
 - 相容頁面面向 Windows XP 時代的 IE，不包含動態、音樂和專案欄目。
 
@@ -306,6 +310,8 @@ Bilibili 以外的專案卡片通常都有「展開查看」。
 
 感謝訪問。
 
+# English Part
+
 # Personal Website User Guide
 
 Welcome to the personal website of Esric Lee. This guide explains how to browse each section, expand content, and use the on-site music player and legacy page.
@@ -316,18 +322,18 @@ Welcome to the personal website of Esric Lee. This guide explains how to browse 
 
 - Desktop: the personal profile stays fixed on the left while the content scrolls on the right.
 - Mobile: the profile appears first, followed by the content.
-- The top navigation jumps to Bilibili Picks, Updates, Music, Open Source, Games, and other sections.
+- The top navigation jumps to Updates, Bilibili Picks, Music, Open Source, Games, and other sections.
 - Click the site logo at the top left to return home.
 
 ## Language Switching
 
 The language menu supports Simplified Chinese, Traditional Chinese, and English.
 
-Switching languages updates the site title, header, section names, buttons, and available content. The site remembers your last choice.
+Switching languages updates the site title, header, section names, buttons, and available content. Each language has its own URL: Simplified Chinese at `/`, Traditional Chinese at `/zh-tw/`, and English at `/en-us/`.
 
 ## Home
 
-The home page shows a round avatar, the nickname “诸葛蕴乂”, the English name Esric Lee, an introduction, and Bilibili, GitHub, and email buttons.
+The home page shows a round avatar, the nickname “诸葛蕴乂”, the courtesy name “字縕乂”, the English name Esric Yu-Nhe Lee, an introduction, and Bilibili, GitHub, and email buttons.
 
 ### WeChat Official Account
 
@@ -440,8 +446,8 @@ Both open as pop-ups. Press Esc or use the close button to dismiss them.
 A separate compatibility page is available for older browsers.
 
 - IE or old Trident browsers are redirected to the compatibility page automatically.
-- You can also visit /ie directly.
-- The compatibility page contains only the home page: avatar, introduction, social buttons, and the WeChat QR code.
+- Visiting /ie directly does not show notes; they appear only after automatic IE detection.
+- The compatibility page contains the home page plus independent notes when entered automatically.
 - It supports Simplified Chinese, Traditional Chinese, and English.
 - It targets Windows XP-era IE and does not include updates, music, or project sections.
 

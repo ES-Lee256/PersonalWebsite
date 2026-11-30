@@ -35,7 +35,8 @@ body {
 #hero { padding: 44px 32px 40px 32px; text-align: center; }
 #avatar { width: 150px; height: 150px; border: 5px solid #ffffff; }
 #name { margin: 20px 0 3px 0; font-family: "SimSun", serif; font-size: 42px; font-weight: normal; letter-spacing: 3px; }
-#engname { margin: 0 0 24px 0; color: #7c7467; font-size: 11px; letter-spacing: 4px; }
+#engname { margin: 0 0 8px 0; color: #7c7467; font-size: 11px; letter-spacing: 4px; }
+#zi { margin: 0 0 24px 0; color: #7c7467; font-family: "SimSun", serif; font-size: 13px; letter-spacing: 3px; }
 #intro {
   width: 580px;
   margin: 0 auto;
@@ -71,12 +72,165 @@ body {
 }
 #qr img { width: 250px; height: auto; border: 0; }
 #qr p { margin: 8px 0 1px 0; color: #7c7467; font-size: 12px; }
+#notes {
+  display: none;
+  margin: 0 28px 30px 28px;
+  padding: 22px 0 0 0;
+  border-top: 1px solid #c9b9a4;
+}
+#notes h2 {
+  margin: 0 0 6px 0;
+  color: #2b3d55;
+  font-family: "SimSun", serif;
+  font-size: 23px;
+  font-weight: bold;
+}
+#notesIntro {
+  margin: 0 0 5px 0;
+  color: #62594d;
+  font-family: "SimSun", serif;
+  font-size: 12px;
+  line-height: 1.8;
+}
+#notesSummary {
+  margin: 0 0 10px 0;
+  color: #8a6a4f;
+  font-size: 11px;
+}
+.note-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #a99c8a;
+  background: #ffffff;
+  font-size: 12px;
+}
+.note-table th {
+  padding: 7px 8px;
+  border: 1px solid #c9bda9;
+  background: #e9e2d6;
+  color: #3d3429;
+  font-weight: bold;
+  text-align: left;
+}
+.note-table td {
+  padding: 8px;
+  border: 1px solid #d8cdbc;
+  vertical-align: middle;
+}
+.note-table .note-title { color: #243b57; font-weight: bold; }
+.note-table .note-time { color: #6f6659; white-space: nowrap; }
+.note-empty {
+  padding: 16px 8px;
+  color: #7c7467;
+  text-align: center;
+}
+.xp-button {
+  display: inline-block;
+  *display: inline;
+  *zoom: 1;
+  padding: 4px 13px 5px 13px;
+  border: 1px solid #0b3d70;
+  border-top-color: #b8dcf7;
+  border-left-color: #8fc4ef;
+  background: #2a6fb0 url("note/button.gif") repeat-x 0 0;
+  color: #ffffff;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 16px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.xp-button:hover {
+  border-color: #062b52;
+  background-position: 0 -32px;
+  color: #ffffff;
+}
+.note-viewer {
+  display: none;
+  margin-top: 14px;
+  border: 1px solid #8b7d68;
+  background: #f4f0e8;
+}
+.note-viewer-bar {
+  padding: 6px 8px;
+  border-bottom: 1px solid #8b7d68;
+  background: #dcd3c4;
+  color: #2e2a24;
+  font-size: 12px;
+  font-weight: bold;
+}
+.note-viewer-bar .xp-button {
+  float: right;
+  margin-top: -2px;
+}
+#noteFrame {
+  display: block;
+  width: 100%;
+  height: 470px;
+  border: 0;
+  background: #ffffff;
+}
 #footer {
   padding: 17px 28px;
   border-top: 1px solid #ddd2c3;
   color: #7c7467;
   font-size: 11px;
   text-align: center;
+}
+#compatNote {
+  margin: 7px 0 0 0;
+  color: #7c7467;
+  font-size: 10px;
+  line-height: 1.6;
+}
+#ieNotice {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9999;
+  text-align: center;
+}
+.ie-notice-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #000000;
+  filter: alpha(opacity=55);
+  opacity: 0.55;
+}
+.ie-notice-box {
+  position: relative;
+  width: 500px;
+  margin: 110px auto 0 auto;
+  padding: 18px 22px 20px 22px;
+  border: 2px solid #0b3d70;
+  background: #f8f4ec;
+  color: #2f2b25;
+  text-align: left;
+}
+.ie-notice-title {
+  margin: 0 0 10px 0;
+  padding: 0 0 8px 0;
+  border-bottom: 1px solid #c9b9a4;
+  color: #173f6b;
+  font-family: "SimSun", serif;
+  font-size: 19px;
+  font-weight: bold;
+}
+#ieNoticeText {
+  margin: 0 0 16px 0;
+  font-family: "SimSun", serif;
+  font-size: 13px;
+  line-height: 1.9;
+}
+#ieNotice .xp-button {
+  padding: 5px 18px 6px 18px;
 }
 .clear { clear: both; font-size: 0; line-height: 0; height: 0; }
 </style>
@@ -96,7 +250,8 @@ body {
   <div id="hero">
     <img id="avatar" src="avatar.jpg" width="150" height="150" alt="头像">
     <h1 id="name">诸葛蕴乂</h1>
-    <p id="engname">ESRIC LEE</p>
+    <p id="engname">ESRIC YU-NHE LEE</p>
+    <p id="zi">字縕乂</p>
     <p id="intro"></p>
 
     <div id="buttons">
@@ -114,7 +269,45 @@ body {
     <p id="emailnote"></p>
   </div>
 
-  <div id="footer"><span id="footerText">© 2026 Esric Lee · 保留所有权利。</span></div>
+  <div id="notes">
+    <h2 id="notesTitle">站内笔记</h2>
+    <p id="notesIntro">这里是 IE 兼容页独立的笔记区。只有通过主站 IE 检测自动进入时才会显示。</p>
+    <p id="notesSummary"></p>
+    <table class="note-table" cellspacing="0" cellpadding="0" width="100%">
+      <thead>
+        <tr>
+          <th id="noteTitleHead">标题</th>
+          <th id="noteTimeHead">上传时间</th>
+          <th id="noteActionHead">操作</th>
+        </tr>
+      </thead>
+      <tbody id="noteListBody"></tbody>
+    </table>
+
+    <a name="note"></a>
+    <div class="note-viewer" id="noteViewer">
+      <div class="note-viewer-bar">
+        <span id="noteViewerTitle"></span>
+        <a class="xp-button" id="noteCloseBtn" href="#" onclick="closeNote(); return false;">收起</a>
+        <div class="clear"></div>
+      </div>
+      <iframe id="noteFrame" src="about:blank" width="100%" height="470" frameborder="0" scrolling="auto" title="笔记内容"></iframe>
+    </div>
+  </div>
+
+  <div id="footer">
+    <span id="footerText">© 2026 Esric Lee · 保留所有权利。</span>
+    <p id="compatNote">本网站使用 JavaScript，请启用该功能。若要体验完整版，请不要使用 IE。</p>
+  </div>
+</div>
+
+<div id="ieNotice">
+  <div class="ie-notice-mask"></div>
+  <div class="ie-notice-box">
+    <div class="ie-notice-title" id="ieNoticeTitle">IE 兼容提示</div>
+    <p id="ieNoticeText">检测到 IE 浏览器，已切换至兼容界面。此界面仅保留主页信息与联系方式，并提供独立于主站的笔记功能。如需浏览完整网站，请使用现代浏览器。</p>
+    <a class="xp-button" id="ieNoticeClose" href="#" onclick="closeIeNotice(); return false;">继续浏览</a>
+  </div>
 </div>
 
 <script type="text/javascript">
@@ -123,6 +316,8 @@ var LANGS = [
     title: "诸葛蕴乂 · 个人网站",
     site: "诸葛蕴乂",
     nickname: "诸葛蕴乂",
+    engname: "ESRIC YU-NHE LEE",
+    zi: "縕乂",
     sub: "个人网站",
     intro: "你好，我是诸葛蕴乂。<br><br>这里是我的个人网站，用来归档各种开源项目和作品。该网站目前仍然在不断完善中，本人也不断的努力学习。<br><br>欢迎随处看看，也欢迎通过 Bilibili 或 GitHub 找到我，也可关注我的微信公众号。",
     bili: "个人BiliBili",
@@ -131,12 +326,27 @@ var LANGS = [
     wechat: "我的微信公众号",
     qr: "微信扫一扫，关注我的公众号",
     note: "若有要务或有要反馈的意见，请用这个邮箱。",
-    footer: "© 2026 Esric Lee · 保留所有权利。"
+    footer: "© 2026 Esric Lee · 保留所有权利。",
+    compatNote: "本网站使用 JavaScript，请启用该功能。若要体验完整版，请不要使用 IE。",
+    ieNoticeTitle: "IE 兼容提示",
+    ieNoticeText: "检测到 IE 浏览器，已切换至兼容界面。此界面仅保留主页信息与联系方式，并提供独立于主站的笔记功能。如需浏览完整网站，请使用现代浏览器。",
+    ieNoticeClose: "继续浏览",
+    notesTitle: "站内笔记",
+    notesIntro: "这里是 IE 兼容页独立的笔记区。只有通过主站 IE 检测自动进入时才会显示。",
+    notesSummary: "共 {count} 篇。",
+    noteTitleHead: "标题",
+    noteTimeHead: "上传时间",
+    noteActionHead: "操作",
+    noteOpen: "展开",
+    noteClose: "收起",
+    noteEmpty: "暂无笔记"
   },
   {
     title: "諸葛蘊乂 · 個人網站",
     site: "諸葛蘊乂",
     nickname: "諸葛蘊乂",
+    engname: "ESRIC YU-NHE LEE",
+    zi: "縕乂",
     sub: "個人網站",
     intro: "你好，我是諸葛蘊乂。<br><br>這裡是我的個人網站，用來歸檔各種開源專案和作品。該網站目前仍然在不斷完善中，本人也不斷地努力學習。<br><br>歡迎隨處看看，也歡迎透過 Bilibili 或 GitHub 找到我，也可關注我的微信公眾號。",
     bili: "個人 BiliBili",
@@ -145,12 +355,27 @@ var LANGS = [
     wechat: "我的微信公眾號",
     qr: "微信掃一掃，關注我的公眾號",
     note: "若有要務或有要回饋的意見，請用這個信箱。",
-    footer: "© 2026 Esric Lee · 保留所有權利。"
+    footer: "© 2026 Esric Lee · 保留所有權利。",
+    compatNote: "本網站使用 JavaScript，請啟用此功能。若要體驗完整版，請不要使用 IE。",
+    ieNoticeTitle: "IE 相容提示",
+    ieNoticeText: "偵測到 IE 瀏覽器，已切換至相容介面。此介面僅保留主頁資訊與聯絡方式，並提供獨立於主站的筆記功能。如需瀏覽完整網站，請使用現代瀏覽器。",
+    ieNoticeClose: "繼續瀏覽",
+    notesTitle: "站內筆記",
+    notesIntro: "這裡是 IE 相容頁獨立的筆記區。只有透過主站 IE 偵測自動進入時才會顯示。",
+    notesSummary: "共 {count} 篇。",
+    noteTitleHead: "標題",
+    noteTimeHead: "上傳時間",
+    noteActionHead: "操作",
+    noteOpen: "展開",
+    noteClose: "收起",
+    noteEmpty: "暫無筆記"
   },
   {
     title: "Esric Lee · Personal Site",
     site: "Esric Lee",
     nickname: "诸葛蕴乂",
+    engname: "ESRIC YU-NHE LEE",
+    zi: "縕乂",
     sub: "Personal Site",
     intro: "Hello, I am Esric Lee.<br><br>This is my personal website, used to archive various open-source projects and works. The site is still being improved, and I am continuing to learn.<br><br>Feel free to look around, or find me on Bilibili or GitHub. You can also follow my WeChat Official Account.",
     bili: "My Bilibili",
@@ -159,7 +384,31 @@ var LANGS = [
     wechat: "My WeChat Official Account",
     qr: "Scan with WeChat to follow my official account",
     note: "For anything important, or if you have feedback, please use this email.",
-    footer: "© 2026 Esric Lee · All rights reserved."
+    footer: "© 2026 Esric Lee · All rights reserved.",
+    compatNote: "This site uses JavaScript; please enable it. For the full experience, please do not use IE.",
+    ieNoticeTitle: "IE Compatibility Notice",
+    ieNoticeText: "Internet Explorer was detected, so the compatibility page is shown. It contains only the home information and contact details, plus notes that are independent of the main site. Please use a modern browser for the full experience.",
+    ieNoticeClose: "Continue",
+    notesTitle: "IE Notes",
+    notesIntro: "An independent note area on the IE compatibility page. It is shown only when the main site detects IE and sends you here automatically.",
+    notesSummary: "{count} note(s).",
+    noteTitleHead: "Title",
+    noteTimeHead: "Uploaded",
+    noteActionHead: "Action",
+    noteOpen: "Open",
+    noteClose: "Close",
+    noteEmpty: "No notes yet"
+  }
+];
+
+var currentLangIndex = 0;
+var notesDetected = /(?:^|[?&])detected=1(?:&|$)/.test(window.location.search || "");
+
+var IE_NOTES = [
+  {
+    file: "1.html",
+    title: "IE 兼容页的第一篇笔记",
+    time: "2026-11-30 23:20"
   }
 ];
 
@@ -172,10 +421,14 @@ function setText(id, value) {
 
 function setLang(index) {
   var lang = LANGS[index];
+  currentLangIndex = index;
   document.title = lang.title;
+  var isEnglish = index === 2;
   setText("siteName", lang.site);
   setText("brandSub", lang.sub);
   setText("name", lang.nickname);
+  setText("engname", lang.engname);
+  setText("zi", "字" + lang.zi);
   setText("intro", lang.intro);
   setText("biliBtn", lang.bili);
   setText("githubBtn", lang.github);
@@ -184,6 +437,29 @@ function setLang(index) {
   setText("qrCaption", lang.qr);
   setText("emailnote", lang.note);
   setText("footerText", lang.footer);
+  setText("compatNote", lang.compatNote);
+  setText("ieNoticeTitle", lang.ieNoticeTitle);
+  setText("ieNoticeText", lang.ieNoticeText);
+  setText("ieNoticeClose", lang.ieNoticeClose);
+
+  byId("name").style.display = isEnglish ? "none" : "block";
+  byId("zi").style.display = isEnglish ? "none" : "block";
+  var eng = byId("engname");
+  eng.style.fontSize = isEnglish ? "36px" : "11px";
+  eng.style.letterSpacing = isEnglish ? "5px" : "4px";
+  eng.style.margin = isEnglish ? "18px 0 26px 0" : "0 0 8px 0";
+  eng.style.color = isEnglish ? "#1c1a17" : "#7c7467";
+  eng.style.fontFamily = isEnglish ? '"SimSun", serif' : '"Microsoft YaHei", Arial, sans-serif';
+
+  setText("notesTitle", lang.notesTitle);
+  setText("notesIntro", lang.notesIntro);
+  setText("noteTitleHead", lang.noteTitleHead);
+  setText("noteTimeHead", lang.noteTimeHead);
+  setText("noteActionHead", lang.noteActionHead);
+  setText("noteCloseBtn", lang.noteClose);
+  if (notesDetected) {
+    renderNotes();
+  }
 }
 
 function showQr() {
@@ -197,6 +473,79 @@ function hideQr() {
 function toggleQr() {
   var qr = byId("qr");
   qr.style.display = (qr.style.display === "block") ? "none" : "block";
+}
+
+function htmlEscape(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function jsEscape(value) {
+  return String(value)
+    .replace(/\\/g, "\\\\")
+    .replace(/'/g, "\\'")
+    .replace(/\r/g, "")
+    .replace(/\n/g, " ");
+}
+
+function renderNotes() {
+  var body = byId("noteListBody");
+  if (!body) {
+    return;
+  }
+
+  var lang = LANGS[currentLangIndex];
+  var html = "";
+  var i;
+
+  if (!IE_NOTES.length) {
+    html = '<tr><td colspan="3" class="note-empty">' + htmlEscape(lang.noteEmpty) + "</td></tr>";
+  } else {
+    for (i = 0; i < IE_NOTES.length; i++) {
+      var note = IE_NOTES[i];
+      html += "<tr>";
+      html += '<td class="note-title">' + htmlEscape(note.title) + "</td>";
+      html += '<td class="note-time">' + htmlEscape(note.time) + "</td>";
+      html += '<td><a class="xp-button" href="#" onclick="openNote(\'' + jsEscape(note.file) + "','" + jsEscape(note.title) + "'); return false;\">" + htmlEscape(lang.noteOpen) + "</a></td>";
+      html += "</tr>";
+    }
+  }
+
+  body.innerHTML = html;
+  setText("notesSummary", lang.notesSummary.replace("{count}", String(IE_NOTES.length)));
+}
+
+function openNote(file, title) {
+  byId("noteFrame").src = "note/" + file;
+  byId("noteViewer").style.display = "block";
+  byId("noteViewerTitle").innerHTML = htmlEscape(title);
+  renderNotes();
+
+  if (window.location.hash !== "#note") {
+    window.location.hash = "note";
+  }
+}
+
+function closeNote() {
+  byId("noteViewer").style.display = "none";
+  byId("noteFrame").src = "about:blank";
+  byId("noteViewerTitle").innerHTML = "";
+  if (window.location.hash === "#note") {
+    window.location.hash = "";
+  }
+}
+
+function closeIeNotice() {
+  byId("ieNotice").style.display = "none";
+}
+
+if (notesDetected) {
+  byId("notes").style.display = "block";
+  byId("ieNotice").style.display = "block";
 }
 
 setLang(0);

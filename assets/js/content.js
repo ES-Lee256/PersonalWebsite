@@ -254,6 +254,7 @@ export function parseMainPage(conf) {
     avatar: values.avatar ?? 'avatar.jpg',
     nickname: values.nickname ?? '',
     engname: values.engname ?? '',
+    zi: values.zi ?? '',
     presentation: values.presentation ?? 'presentation.txt',
     bilibili: values.bilibili ?? '',
     bicon: values.bicon ?? '',

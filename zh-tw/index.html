@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" dir="ltr" data-site-language="zh-TW" data-site-root="../">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f2ede4">
+  <meta name="color-scheme" content="light">
+  <title>諸葛蘊乂 · 個人網站</title>
+  <meta name="description" content="諸葛蘊乂 的個人網站：開源專案、遊戲作品、實體物品與個人櫥窗。">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://www.esriclee.com/zh-tw/">
+  <link rel="alternate" hreflang="zh-CN" href="https://www.esriclee.com/">
+  <link rel="alternate" hreflang="zh-TW" href="https://www.esriclee.com/zh-tw/">
+  <link rel="alternate" hreflang="en-US" href="https://www.esriclee.com/en-us/">
+  <link rel="alternate" hreflang="x-default" href="https://www.esriclee.com/">
+  <meta property="og:title" content="諸葛蘊乂 · 個人網站">
+  <meta property="og:description" content="諸葛蘊乂 的個人網站：開源專案、遊戲作品、實體物品與個人櫥窗。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.esriclee.com/zh-tw/">
+  <meta property="og:locale" content="zh_TW">
+  <link rel="icon" href="../icon/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script>
+    if (/MSIE|Trident/i.test(navigator.userAgent)) {
+      window.location.replace('../ie/?detected=1');
+    }
+    if (window.location.protocol === 'file:') {
+      document.documentElement.setAttribute('data-file-protocol', 'true');
+    }
+  </script>
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+</head>
+<body>
+  <div class="file-protocol-warning" role="alert">
+    <strong>無法讀取本機 conf：</strong>
+    <span>直接雙擊開啟 HTML 時，Edge 會阻止讀取 content 下的設定檔。請部署到 GitHub Pages，或透過本機靜態伺服器（例如 VS Code Live Server）開啟本頁。</span>
+  </div>
+  <a class="skip-link" href="#main" data-i18n="skip">跳到主要內容</a>
+
+  <div class="page-atmosphere" aria-hidden="true">
+    <div class="glow glow--one"></div>
+    <div class="glow glow--two"></div>
+    <div class="grid-lines"></div>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="#home" aria-label="諸葛蘊乂 · 個人網站">
+      <span class="brand-seal" aria-hidden="true">乂</span>
+      <span class="brand-copy">
+        <strong data-site-name>諸葛蘊乂</strong>
+        <small data-i18n="brand.sub">個人網站</small>
+      </span>
+    </a>
+
+    <nav class="site-nav" id="siteNav" aria-label="主要導覽">
+      <a href="#home" data-nav-section="home" data-i18n="nav.home">首頁</a>
+      <a href="#updates" data-nav-section="updates" data-i18n="nav.updates" hidden>個人動態</a>
+      <a href="#bilibili" data-nav-section="bilibili" data-i18n="nav.bilibili">B站精選</a>
+      <a href="#music" data-nav-section="music" data-i18n="nav.music" hidden>自製音樂</a>
+      <a href="#git" data-nav-section="git" data-i18n="nav.git">開源專案</a>
+      <a href="#game" data-nav-section="game" data-i18n="nav.game">遊戲專案</a>
+      <a href="#commercial" data-nav-section="commercial" data-i18n="nav.commercial" hidden>商業實體</a>
+      <a href="#showcase" data-nav-section="showcase" data-i18n="nav.showcase" hidden>個人櫥窗</a>
+    </nav>
+
+    <div class="lang-switch">
+      <svg class="lang-globe" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M3.5 9h17M3.5 15h17M12 3c2.3 2.5 3.5 5.5 3.5 9s-1.2 6.5-3.5 9c-2.3-2.5-3.5-5.5-3.5-9S9.7 5.5 12 3Z"></path>
+      </svg>
+      <label class="sr-only" for="langSelect" data-i18n="language.label">切換語言</label>
+      <select id="langSelect" aria-label="切換語言">
+        <option value="zh-CN">简体中文</option>
+        <option value="zh-TW" selected>繁體中文</option>
+        <option value="en-US">English</option>
+      </select>
+      <svg class="lang-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="m4 6 4 4 4-4"></path>
+      </svg>
+    </div>
+  </header>
+
+  <main id="main" class="site-layout">
+    <section class="hero" id="home" aria-labelledby="heroName">
+      <div class="hero-orbit hero-orbit--outer" aria-hidden="true"></div>
+      <div class="hero-orbit hero-orbit--inner" aria-hidden="true"></div>
+      <span class="hero-ghost" aria-hidden="true">乂</span>
+
+      <div class="hero-copy">
+        <p class="eyebrow hero-eyebrow">
+          <span class="eyebrow-line" aria-hidden="true"></span>
+          <span data-i18n="hero.kicker">個人主頁 / PERSONAL SITE</span>
+          <span class="eyebrow-line" aria-hidden="true"></span>
+        </p>
+
+        <div class="avatar-shell">
+          <span class="avatar-halo" aria-hidden="true"></span>
+          <div class="avatar-frame">
+            <img id="avatar" src="../content/mainpage/avatar.jpg" alt="諸葛蘊乂 的頭像" width="640" height="640">
+            <span class="avatar-fallback" id="avatarFallback" aria-hidden="true">乂</span>
+          </div>
+          <span class="avatar-status" title="Online" aria-label="Online"></span>
+        </div>
+
+        <h1 class="hero-name" id="heroName">諸葛蘊乂</h1>
+        <p class="hero-eng" id="heroEng">Esric Yu-Nhe Lee</p>
+        <p class="hero-zi" id="heroZi">字縕乂</p>
+        <div class="wechat-area" id="wechatArea"></div>
+        <p class="hero-intro" id="heroIntro">你好，我是諸葛蘊乂。<br><br>這裡是我的個人網站，用來歸檔各種開源專案和作品。該網站目前仍然在不斷完善中，本人也不斷地努力學習。<br><br>歡迎隨處看看，也歡迎透過 Bilibili 或 GitHub 找到我，也可關注我的微信公眾號。</p>
+
+        <div class="social-links" id="socialLinks" aria-label="社交帳戶"></div>
+        <p class="email-note" id="emailNote" data-i18n="social.emailNote" hidden>若有要務或有要回饋的意見，請用這個信箱。</p>
+      </div>
+
+      <a class="scroll-cue" href="#updates">
+        <span data-i18n="scroll">向下瀏覽</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M10 3v13M5.5 11.5 10 16l4.5-4.5"></path>
+        </svg>
+      </a>
+    </section>
+
+    <div class="content-column">
+    <section class="section section--updates" id="updates" data-section="updates" aria-labelledby="updatesTitle" hidden>
+      <div class="section-head">
+        <div class="section-index" aria-hidden="true">
+          <span>01</span>
+          <i></i>
+        </div>
+        <div class="section-heading">
+          <p class="section-kicker" id="updatesKicker">JOURNAL</p>
+          <h2 id="updatesTitle">個人動態</h2>
+        </div>
+        <p class="section-desc" id="updatesDesc">最近在做什麼、想什麼，以及一些隨手記錄。</p>
+      </div>
+      <div class="project-grid updates-grid" id="updatesGrid" aria-busy="true">
+        <p class="loading-line">正在讀取設定…</p>
+      </div>
+    </section>
+    <section class="section section--bilibili" id="bilibili" data-section="bilibili" aria-labelledby="bilibiliTitle">
+      <div class="section-head">
+        <div class="section-index" aria-hidden="true">
+          <span>02</span>
+          <i></i>
+        </div>
+        <div class="section-heading">
+          <p class="section-kicker" id="bilibiliKicker">BILIBILI FEATURED</p>
+          <div class="bili-title-line">
+            <span class="bili-mark" aria-hidden="true">
+              <img src="../icon/bilibili.svg" alt="" width="20" height="20">
+            </span>
+            <h2 id="bilibiliTitle">Bilibili 精選</h2>
+            <span class="bili-select-badge" data-i18n="bilibili.badge">精選</span>
+          </div>
+        </div>
+        <p class="section-desc" id="bilibiliDesc">從 Bilibili 挑出的一些片段、創作與收藏。</p>
+      </div>
+      <div class="bili-grid" id="bilibiliGrid" aria-busy="true">
+        <p class="loading-line">正在讀取設定…</p>
+      </div>
+    </section>
+
+
+    <section class="section section--music" id="music" data-section="music" aria-labelledby="musicTitle" hidden>
+      <div class="section-head">
+        <div class="section-index" aria-hidden="true">
+          <span>03</span>
+          <i></i>
+        </div>
+        <div class="section-heading">
+          <p class="section-kicker" id="musicKicker">SOUND</p>
+          <h2 id="musicTitle">自製音樂</h2>
+        </div>
+        <p class="section-desc" id="musicDesc">自己做的音樂、專輯與 MV。</p>
+      </div>
+      <div class="music-content" id="musicGrid" aria-busy="true">
+        <p class="loading-line">正在讀取設定…</p>
+      </div>
+    </section>
+
+    <section class="section section--git" id="git" data-section="git" aria-labelledby="gitTitle">
+      <div class="section-head">
+        <div class="section-index" aria-hidden="true">
+          <span>04</span>
+          <i></i>
+        </div>
+        <div class="section-heading">
+          <p class="section-kicker" id="gitKicker">OPEN SOURCE</p>
+          <h2 id="gitTitle">GitHub 開源專案</h2>
+        </div>
+        <p class="section-desc" id="gitDesc">程式碼、工具與仍在生長中的想法。</p>
+      </div>
+      <div class="project-grid" id="gitGrid" aria-busy="true">
+        <p class="loading-line">正在讀取設定…</p>
+      </div>
+    </section>
+
+    <section class="section section--game" id="game" data-section="game" aria-labelledby="gameTitle">
+      <div class="section-head">
+        <div class="section-index" aria-hidden="true">
+          <span>05</span>
+          <i></i>
+        </div>
+        <div class="section-heading">
+          <p class="section-kicker" id="gameKicker">PLAYGROUND</p>
+          <h2 id="gameTitle">遊戲專案</h2>
+        </div>
+        <p class="section-desc" id="gameDesc">從規則、敘事到互動，一些正在被做出來的世界。</p>
+      </div>
+      <div class="project-grid" id="gameGrid" aria-busy="true">
+        <p class="loading-line">正在讀取設定…</p>
+      </div>
+    </section>
+
+    <section class="section section--commercial" id="commercial" data-section="commercial" aria-labelledby="commercialTitle" hidden>
+      <div class="section-head">
+        <div class="section-index" aria-hidden="true">
+          <span>06</span>
+          <i></i>
+        </div>
+        <div class="section-heading">
+          <p class="section-kicker" id="commercialKicker">OBJECTS</p>
+          <h2 id="commercialTitle">商業實體物品</h2>
+        </div>
+        <p class="section-desc" id="commercialDesc">可以帶走的設計與物件。</p>
+      </div>
+      <div class="project-grid" id="commercialGrid" aria-busy="true"></div>
+    </section>
+
+    <section class="section section--showcase" id="showcase" data-section="showcase" aria-labelledby="showcaseTitle" hidden>
+      <div class="section-head">
+        <div class="section-index" aria-hidden="true">
+          <span>07</span>
+          <i></i>
+        </div>
+        <div class="section-heading">
+          <p class="section-kicker" id="showcaseKicker">SELECTED</p>
+          <h2 id="showcaseTitle">個人櫥窗</h2>
+        </div>
+        <p class="section-desc" id="showcaseDesc">我挑選、使用並願意分享的東西。</p>
+      </div>
+      <div class="project-grid" id="showcaseGrid" aria-busy="true"></div>
+    </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <span class="footer-seal" aria-hidden="true">乂</span>
+      <div class="footer-legal">
+        <p>© <span id="copyrightYear">2026</span> Esric Lee · <span data-i18n="footer.rights">保留所有權利。</span></p>
+        <div class="footer-info-links">
+          <button class="footer-info-link" type="button" data-info="license" data-i18n="footer.licenseLink">點此查看此網頁版權聲明</button>
+          <button class="footer-info-link" type="button" data-info="readme" data-i18n="footer.readmeLink">查看網頁 README</button>
+        </div>
+        <p class="footer-compat-note" data-i18n="footer.compatNote">本網站使用 JavaScript，請啟用此功能。若要體驗完整版，請不要使用 IE。</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 展开后的项目详情 -->
+  <div class="detail" id="detail" hidden>
+    <div class="detail-brand-row">
+      <a class="brand brand--overlay" href="#home" id="detailBrand" data-close-detail>
+        <span class="brand-seal" aria-hidden="true">乂</span>
+        <span class="brand-copy">
+          <strong data-site-name>諸葛蘊乂</strong>
+          <small data-i18n="brand.sub">個人網站</small>
+        </span>
+      </a>
+    </div>
+
+    <div class="detail-scroll" id="detailScroll">
+      <div class="detail-container">
+        <div class="detail-topline">
+          <button class="back-btn" id="detailBack" type="button" data-action="close-detail">
+            <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M16 10H4M8.5 5.5 4 10l4.5 4.5"></path>
+            </svg>
+            <span data-i18n="action.back">返回</span>
+          </button>
+          <span class="detail-index" id="detailIndex"></span>
+        </div>
+
+        <p class="detail-kicker" id="detailKicker"></p>
+        <h2 class="detail-title" id="detailTitle"></h2>
+        <p class="detail-time" id="detailTime" hidden></p>
+        <div class="detail-body" id="detailBody"></div>
+        <div class="detail-actions" id="detailActions"></div>
+
+        <figure class="detail-media" id="detailMedia" hidden>
+          <img id="detailImage" alt="">
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <!-- 多网站选择弹窗 -->
+  <div class="modal" id="linkModal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="linkModalTitle">
+      <button class="modal-close" type="button" data-close-modal aria-label="關閉">
+        <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="m5 5 10 10M15 5 5 15"></path>
+        </svg>
+      </button>
+      <p class="modal-kicker">LINKS</p>
+      <h2 id="linkModalTitle">選擇要前往的網站</h2>
+      <p class="modal-hint" id="linkModalHint"></p>
+      <div class="link-list" id="linkList"></div>
+    </div>
+  </div>
+
+  <!-- LICENSE / README 文書弹窗 -->
+  <div class="modal info-modal" id="infoModal" hidden>
+    <div class="modal-backdrop" data-close-info></div>
+    <div class="info-panel" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+      <button class="modal-close" type="button" data-close-info aria-label="關閉">
+        <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="m5 5 10 10M15 5 5 15"></path>
+        </svg>
+      </button>
+      <p class="modal-kicker">DOCUMENT</p>
+      <h2 id="infoTitle"></h2>
+      <div class="info-body" id="infoBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">瀏覽器未開啟 JavaScript，無法調取資料或切換語言！</div>
+  </noscript>
+
+  <script type="module" src="../assets/js/app.js"></script>
+</body>
+</html>

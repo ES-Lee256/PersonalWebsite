@@ -1,0 +1,32 @@
+{
+  "default": "zh-CN",
+  "languages": [
+    {
+      "code": "zh-CN",
+      "name": "简体中文",
+      "locale": "zh-CN",
+      "dir": "ltr",
+      "order": 10,
+      "path": "",
+      "conf": ""
+    },
+    {
+      "code": "zh-TW",
+      "name": "繁體中文",
+      "locale": "zh-Hant-TW",
+      "dir": "ltr",
+      "order": 20,
+      "path": "zh-tw/",
+      "conf": "zh-tw/language.conf"
+    },
+    {
+      "code": "en-US",
+      "name": "English",
+      "locale": "en-US",
+      "dir": "ltr",
+      "order": 30,
+      "path": "en-us/",
+      "conf": "en-us/language.conf"
+    }
+  ]
+}
