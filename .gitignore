@@ -4,3 +4,5 @@ Thumbs.db
 .edge-cdp/
 .acl-recovery/
 shots/
+netlify-stats-proxy/
+stats-worker/

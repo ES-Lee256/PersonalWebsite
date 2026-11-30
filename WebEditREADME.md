@@ -379,6 +379,55 @@ var IE_NOTES = [
 - 按钮使用 `ie/note/button.gif` 的蓝色渐变和旧式 bevelled 边框，避免依赖 Windows XP IE 不支持的圆角、阴影等新 CSS。
 - 按钮底图是 `ie/note/button.gif`，不要删除。
 
+## 访问统计
+
+网站现在使用 Cloudflare Worker + D1 统计，前台通过 Netlify 反向代理访问，原因是当前网络无法直接访问 `*.workers.dev`。
+
+### 架构
+
+```text
+www.esriclee.com
+  → https://scintillating-fenglisu-8ce07a.netlify.app/api/*
+  → https://esric-stats.liyisiesli.workers.dev/api/*
+  → Cloudflare D1 (esric_stats)
+```
+
+- 前端统计代码：`assets/js/stats.js`
+- IE 统计：直接写在 `ie/index.html` 的旧式 JavaScript 中（JSONP + 1×1 GIF）
+- Netlify 代理：独立仓库 `ES-Lee256/esric-stats-proxy`
+- Cloudflare Worker：`esric-stats`
+- D1 数据库：`esric_stats`
+
+### 前台显示
+
+- 主站页头：`目前同时在线 n 人` / `目前同時在線 n 人` / `Online now: n`
+- IE 页头：同样显示在线人数
+- 主站个人动态卡片：浏览次数；展开页：浏览次数 + 正在浏览人数
+- IE 笔记表格：浏览次数 + 正在浏览人数
+- 音乐卡片：播放次数；站内播放器：播放次数 + 正在收听人数
+
+页面总打开次数、按钮点击、栏目查看只写入数据库，不在前台显示。
+
+### 统计键
+
+| 键 | 含义 |
+| --- | --- |
+| `page:<lang>:<path>` | 主站页面打开次数 |
+| `ie:page:auto` / `ie:page:direct` | IE 页面自动/直接打开次数 |
+| `update:<lang>:<id>` | 主站帖子浏览次数 |
+| `ie:note:<file>` | IE 笔记浏览次数 |
+| `music:<id>` | 站内音乐播放次数 |
+
+在线人数不落计数器，使用 `presence` 表的 `last_seen` 计算；心跳约 90 秒一次，在线窗口 180 秒。
+
+### 免费额度
+
+- Cloudflare Workers：约 100,000 请求/天
+- Cloudflare D1：约 100,000 写/天、5,000,000 读/天
+- Netlify Functions：约 125,000 次调用/月
+
+如果访问量接近这些上限，需要调整心跳间隔或升级方案。
+
 ## 静态部署
 
 1. 将整个目录推送到 GitHub。

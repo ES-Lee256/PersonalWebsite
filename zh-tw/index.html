@@ -64,6 +64,11 @@
       <a href="#showcase" data-nav-section="showcase" data-i18n="nav.showcase" hidden>個人櫥窗</a>
     </nav>
 
+    <div class="online-status" role="status" aria-live="polite">
+      <span class="online-dot" aria-hidden="true"></span>
+      <span id="onlineCount" data-online-template="目前同時在線 {count} 人">目前同時在線 — 人</span>
+    </div>
+
     <div class="lang-switch">
       <svg class="lang-globe" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
         <circle cx="12" cy="12" r="9"></circle>
@@ -286,6 +291,7 @@
         <p class="detail-kicker" id="detailKicker"></p>
         <h2 class="detail-title" id="detailTitle"></h2>
         <p class="detail-time" id="detailTime" hidden></p>
+        <p class="detail-stats" id="detailStats" hidden></p>
         <div class="detail-body" id="detailBody"></div>
         <div class="detail-actions" id="detailActions"></div>
 

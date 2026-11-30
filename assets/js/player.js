@@ -1,15 +1,72 @@
+import { fetchStats, initStats, setMusic, trackMusicPlay } from './stats.js';
+
 const params = new URLSearchParams(window.location.search);
 const mediaType = params.get('type') === 'video' ? 'video' : 'audio';
 const title = params.get('title') || '站内播放';
 const rawSrc = params.get('src') || '';
 const rawPoster = params.get('poster') || '';
+const trackId = params.get('id') || '';
+const pageLang = params.get('lang') || 'zh-CN';
 
 const panel = document.getElementById('playerPanel');
 const media = document.getElementById('playerMedia');
 const typeLabel = document.getElementById('playerType');
 const titleElement = document.getElementById('trackTitle');
 const note = document.getElementById('playerNote');
+const playerStats = document.getElementById('playerStats');
 const errorPanel = document.getElementById('playerError');
+
+const statsLabels =
+  pageLang === 'en-US'
+    ? { line: '{plays} plays · {online} listening' }
+    : pageLang === 'zh-TW'
+      ? { line: '播放 {plays} 次 · 正在收聽 {online} 人' }
+      : { line: '播放 {plays} 次 · 正在收听 {online} 人' };
+let currentPlays = 0;
+
+function renderPlayerStats(online) {
+  if (!playerStats || !trackId) return;
+  playerStats.textContent = statsLabels.line
+    .replace(/\{plays\}/g, String(currentPlays))
+    .replace(/\{online\}/g, String(Number(online) || 0));
+}
+
+async function refreshPlayerStats() {
+  if (!trackId) return;
+  const data = await fetchStats({
+    keys: [`music:${trackId}`],
+    music: trackId,
+  });
+  if (!data) return;
+  currentPlays = Number(data.counts?.[`music:${trackId}`] || 0);
+  renderPlayerStats(data.musicOnline);
+}
+
+function bindMedia(element) {
+  if (!trackId) return;
+  element.addEventListener('play', () => {
+    trackMusicPlay(trackId);
+    refreshPlayerStats();
+    window.setTimeout(refreshPlayerStats, 700);
+  });
+  element.addEventListener('pause', () => {
+    setMusic('');
+  });
+  element.addEventListener('ended', () => {
+    setMusic('');
+  });
+}
+
+document.addEventListener('stats:heartbeat', (event) => {
+  if (trackId && event.detail?.musicOnline !== undefined) {
+    renderPlayerStats(event.detail.musicOnline);
+  }
+});
+
+initStats({ lang: pageLang });
+if (trackId) {
+  refreshPlayerStats();
+}
 
 function safeMediaUrl(value) {
   try {
@@ -81,6 +138,7 @@ function createAudio(mediaUrl, posterUrl) {
   audio.preload = 'metadata';
   audio.src = mediaUrl;
   audio.setAttribute('aria-label', title);
+  bindMedia(audio);
   media.append(audio);
 }
 
@@ -102,6 +160,7 @@ function createVideo(mediaUrl, posterUrl) {
     video.poster = posterUrl;
   }
   video.setAttribute('aria-label', `${title}，点击播放或暂停`);
+  bindMedia(video);
 
   const toggle = () => {
     if (video.paused) {

@@ -13,6 +13,7 @@ import {
   parseVideoLocation,
 } from './content.js';
 import { extractMarkdownTitle, markdownToPlainText, renderMarkdown } from './markdown.js';
+import { hydrateStats, initStats, setContent as setStatsContent } from './stats.js';
 
 const SITE_ROOT = document.documentElement.dataset.siteRoot || './';
 const BASE_URL = new URL(SITE_ROOT, document.baseURI);
@@ -197,6 +198,12 @@ const ZH_CN = {
   'updates.containsVideo': '含视频',
   'updates.iframeNote': '部分网站可能不允许在页面内嵌显示。',
   'updates.empty': '暂无动态',
+  'stats.views': '浏览 {count} 次',
+  'stats.plays': '播放 {count} 次',
+  'stats.online': '在线 {count} 人',
+  'stats.musicOnline': '正在收听 {count} 人',
+  'stats.musicSummary': '播放 {plays} 次 · 正在收听 {online} 人',
+  'stats.updateSummary': '浏览 {views} 次 · 正在浏览 {online} 人',
   'music.albums': '专辑',
   'music.tracks': '音乐 / MV',
   'music.type.album': '专辑',
@@ -297,6 +304,7 @@ function cacheDom() {
   dom.detailKicker = byId('detailKicker');
   dom.detailTitle = byId('detailTitle');
   dom.detailTime = byId('detailTime');
+  dom.detailStats = byId('detailStats');
   dom.detailBody = byId('detailBody');
   dom.detailActions = byId('detailActions');
   dom.detailMedia = byId('detailMedia');
@@ -604,6 +612,7 @@ async function setLanguage(code, options = {}) {
   applyStaticTranslations();
 
   await renderPage(token);
+  initStats({ lang: target.code });
   return true;
 }
 
@@ -1316,6 +1325,13 @@ function createUpdateCard(update) {
     excerpt.textContent = text;
   }
 
+  const statsLine = document.createElement('p');
+  statsLine.className = 'update-stats';
+  const views = document.createElement('span');
+  views.dataset.statKey = `update:${state.language?.code ?? DEFAULT_CODE}:${update.id}`;
+  views.dataset.statTemplate = t('stats.views', { count: '{count}' });
+  statsLine.append(views);
+
   const actions = document.createElement('div');
   actions.className = 'update-actions';
   const expandButton = makePillButton({
@@ -1326,8 +1342,9 @@ function createUpdateCard(update) {
   });
   actions.append(expandButton);
 
-  article.append(meta, title, excerpt, actions);
+  article.append(meta, title, excerpt, statsLine, actions);
   observeReveal(article);
+  hydrateStats(article);
   return article;
 }
 
@@ -1341,6 +1358,19 @@ function openUpdateDetail(update, trigger) {
   dom.detailTitle.textContent = update.title || t('updates.untitled');
   dom.detailTime.hidden = !update.time;
   dom.detailTime.textContent = update.time || '';
+
+  const statKey = `update:${state.language?.code ?? DEFAULT_CODE}:${update.id}`;
+  const views = document.createElement('span');
+  views.dataset.statKey = statKey;
+  views.dataset.statTemplate = t('stats.views', { count: '{count}' });
+  const online = document.createElement('span');
+  online.dataset.statOnlineKey = statKey;
+  online.dataset.statOnlineTemplate = t('stats.online', { count: '{count}' });
+  dom.detailStats.replaceChildren(views, document.createTextNode(' · '), online);
+  dom.detailStats.hidden = false;
+  setStatsContent(statKey);
+  hydrateStats(dom.detailStats);
+  window.setTimeout(() => hydrateStats(document), 700);
 
   dom.detailBody.replaceChildren();
   dom.detailBody.classList.remove('is-empty');
@@ -1484,6 +1514,8 @@ function buildPlayerHref(item, type, mode) {
     type: mode,
     src: mediaPath,
     title: item.title || '',
+    id: String(item.id ?? ''),
+    lang: state.language?.code ?? DEFAULT_CODE,
   });
   const poster = item.picture ? assetUrl('content/music', item.picture) : '';
   if (poster) {
@@ -1648,6 +1680,13 @@ function createMusicCard(item) {
     excerpt.textContent = text;
   }
 
+  const statsLine = document.createElement('p');
+  statsLine.className = 'music-stats';
+  const plays = document.createElement('span');
+  plays.dataset.statKey = `music:${item.id}`;
+  plays.dataset.statTemplate = t('stats.plays', { count: '{count}' });
+  statsLine.append(plays);
+
   const actions = document.createElement('div');
   actions.className = 'music-actions';
 
@@ -1660,9 +1699,10 @@ function createMusicCard(item) {
   actions.append(expandButton);
   actions.append(...createMusicPlaybackControls(item, 'card'));
 
-  body.append(meta, title, excerpt, actions);
+  body.append(meta, title, excerpt, statsLine, actions);
   article.append(cover, body);
   observeReveal(article);
+  hydrateStats(article);
   return article;
 }
 
@@ -1724,6 +1764,7 @@ function openMusicDetail(item, trigger) {
   dom.detailTitle.textContent = item.title;
   dom.detailTime.hidden = !item.time;
   dom.detailTime.textContent = item.time || '';
+  if (dom.detailStats) dom.detailStats.hidden = true;
 
   dom.detailBody.replaceChildren();
   dom.detailBody.classList.remove('is-empty');
@@ -2033,6 +2074,7 @@ function openDetail(project, trigger) {
   dom.detailTitle.textContent = project.title;
   dom.detailTime.hidden = !project.time;
   dom.detailTime.textContent = project.time || '';
+  if (dom.detailStats) dom.detailStats.hidden = true;
 
   dom.detailBody.replaceChildren();
   dom.detailBody.classList.remove('is-empty');
@@ -2090,6 +2132,10 @@ function closeDetail(options = {}) {
   closeLinkModal({ restoreFocus: false });
   dom.detail.hidden = true;
   state.detailProject = null;
+  setStatsContent('');
+  if (dom.detailStats) {
+    dom.detailStats.hidden = true;
+  }
   syncPageInert();
   syncBodyLock();
 

@@ -29,9 +29,11 @@ body {
 }
 #brand { float: left; font-family: "SimSun", serif; font-size: 18px; font-weight: bold; }
 #brandSub { color: #7c7467; font-size: 11px; letter-spacing: 2px; margin-left: 8px; }
-#langs { float: right; padding-top: 4px; color: #7c7467; font-size: 12px; }
+#langs { float: right; margin-right: 14px; padding-top: 4px; color: #7c7467; font-size: 12px; }
 #langs a { color: #6f5c45; text-decoration: none; margin-left: 9px; }
 #langs a:hover { text-decoration: underline; }
+#ieOnline { float: right; padding-top: 4px; margin-right: 14px; color: #637b50; font-size: 11px; white-space: nowrap; }
+.ie-online-dot { display: inline-block; width: 5px; height: 5px; margin-right: 4px; background: #637b50; font-size: 0; line-height: 0; vertical-align: middle; }
 #hero { padding: 44px 32px 40px 32px; text-align: center; }
 #avatar { width: 150px; height: 150px; border: 5px solid #ffffff; }
 #name { margin: 20px 0 3px 0; font-family: "SimSun", serif; font-size: 42px; font-weight: normal; letter-spacing: 3px; }
@@ -119,6 +121,7 @@ body {
 }
 .note-table .note-title { color: #243b57; font-weight: bold; }
 .note-table .note-time { color: #6f6659; white-space: nowrap; }
+.note-table .note-count { color: #6f6659; white-space: nowrap; text-align: center; }
 .note-empty {
   padding: 16px 8px;
   color: #7c7467;
@@ -239,6 +242,7 @@ body {
 <div id="page">
   <div id="header">
     <div id="brand"><span id="siteName">诸葛蕴乂</span><span id="brandSub">个人网站</span></div>
+    <div id="ieOnline"><span class="ie-online-dot" aria-hidden="true"></span><span id="ieOnlineText">目前同时在线 — 人</span></div>
     <div id="langs">
       <a href="#" onclick="setLang(0); return false;">简体中文</a>
       <a href="#" onclick="setLang(1); return false;">繁體中文</a>
@@ -278,6 +282,8 @@ body {
         <tr>
           <th id="noteTitleHead">标题</th>
           <th id="noteTimeHead">上传时间</th>
+          <th id="noteViewsHead">浏览</th>
+          <th id="noteOnlineHead">在线</th>
           <th id="noteActionHead">操作</th>
         </tr>
       </thead>
@@ -336,7 +342,10 @@ var LANGS = [
     notesSummary: "共 {count} 篇。",
     noteTitleHead: "标题",
     noteTimeHead: "上传时间",
+    noteViewsHead: "浏览",
+    noteOnlineHead: "在线",
     noteActionHead: "操作",
+    online: "目前同时在线 {count} 人",
     noteOpen: "展开",
     noteClose: "收起",
     noteEmpty: "暂无笔记"
@@ -365,7 +374,10 @@ var LANGS = [
     notesSummary: "共 {count} 篇。",
     noteTitleHead: "標題",
     noteTimeHead: "上傳時間",
+    noteViewsHead: "瀏覽",
+    noteOnlineHead: "線上",
     noteActionHead: "操作",
+    online: "目前同時在線 {count} 人",
     noteOpen: "展開",
     noteClose: "收起",
     noteEmpty: "暫無筆記"
@@ -394,7 +406,10 @@ var LANGS = [
     notesSummary: "{count} note(s).",
     noteTitleHead: "Title",
     noteTimeHead: "Uploaded",
+    noteViewsHead: "Views",
+    noteOnlineHead: "Now",
     noteActionHead: "Action",
+    online: "Online now: {count}",
     noteOpen: "Open",
     noteClose: "Close",
     noteEmpty: "No notes yet"
@@ -403,6 +418,12 @@ var LANGS = [
 
 var currentLangIndex = 0;
 var notesDetected = /(?:^|[?&])detected=1(?:&|$)/.test(window.location.search || "");
+var STATS_ENDPOINT = "https://scintillating-fenglisu-8ce07a.netlify.app";
+var IE_ENTRY = notesDetected ? "auto" : "direct";
+var IE_SESSION = "ie-" + new Date().getTime().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+var IE_LANG_CODES = ["zh-CN", "zh-TW", "en-US"];
+var ieCurrentContent = "";
+var ieOnlineCount = 0;
 
 var IE_NOTES = [
   {
@@ -455,11 +476,15 @@ function setLang(index) {
   setText("notesIntro", lang.notesIntro);
   setText("noteTitleHead", lang.noteTitleHead);
   setText("noteTimeHead", lang.noteTimeHead);
+  setText("noteViewsHead", lang.noteViewsHead);
+  setText("noteOnlineHead", lang.noteOnlineHead);
   setText("noteActionHead", lang.noteActionHead);
   setText("noteCloseBtn", lang.noteClose);
+  setText("ieOnlineText", lang.online.replace("{count}", String(ieOnlineCount)));
   if (notesDetected) {
     renderNotes();
   }
+  ieLoadStats();
 }
 
 function showQr() {
@@ -473,6 +498,97 @@ function hideQr() {
 function toggleQr() {
   var qr = byId("qr");
   qr.style.display = (qr.style.display === "block") ? "none" : "block";
+}
+
+function ieBeacon(url) {
+  var image = new Image();
+  image.onload = image.onerror = function () {
+    image.onload = image.onerror = null;
+  };
+  image.src = url;
+}
+
+function ieTrack(type, extra) {
+  var query = "type=" + encodeURIComponent(type) +
+    "&session=" + encodeURIComponent(IE_SESSION) +
+    "&scope=ie&entry=" + encodeURIComponent(IE_ENTRY) +
+    "&lang=" + encodeURIComponent(IE_LANG_CODES[currentLangIndex]) +
+    "&path=" + encodeURIComponent(window.location.pathname) +
+    "&t=" + new Date().getTime();
+  if (extra) {
+    for (var key in extra) {
+      if (extra.hasOwnProperty(key)) {
+        query += "&" + key + "=" + encodeURIComponent(extra[key]);
+      }
+    }
+  }
+  ieBeacon(STATS_ENDPOINT + "/api/pixel.gif?" + query);
+}
+
+function ieHeartbeat() {
+  var query = "session=" + encodeURIComponent(IE_SESSION) +
+    "&scope=ie&entry=" + encodeURIComponent(IE_ENTRY) +
+    "&lang=" + encodeURIComponent(IE_LANG_CODES[currentLangIndex]) +
+    "&path=" + encodeURIComponent(window.location.pathname) +
+    "&content=" + encodeURIComponent(ieCurrentContent) +
+    "&t=" + new Date().getTime();
+  ieBeacon(STATS_ENDPOINT + "/api/heartbeat.gif?" + query);
+}
+
+function ieRemoveStatsScripts() {
+  var scripts = document.getElementsByTagName("script");
+  for (var i = scripts.length - 1; i >= 0; i--) {
+    if (scripts[i].className === "ie-stats-script" && scripts[i].parentNode) {
+      scripts[i].parentNode.removeChild(scripts[i]);
+    }
+  }
+}
+
+function ieLoadStats() {
+  var i;
+  ieRemoveStatsScripts();
+
+  if (!IE_NOTES.length) {
+    ieLoadOneStats(-1, "");
+    return;
+  }
+  for (i = 0; i < IE_NOTES.length; i++) {
+    ieLoadOneStats(i, "ie:note:" + IE_NOTES[i].file);
+  }
+}
+
+function ieLoadOneStats(index, key) {
+  var callbackName = "ieStatsCallback" + (index < 0 ? "Page" : index);
+  window[callbackName] = function (data) {
+    if (!data) {
+      return;
+    }
+    ieOnlineCount = parseInt(data.online, 10) || 0;
+    setText("ieOnlineText", LANGS[currentLangIndex].online.replace("{count}", String(ieOnlineCount)));
+
+    if (index >= 0) {
+      var views = byId("noteViews" + index);
+      var online = byId("noteOnline" + index);
+      if (views) {
+        views.innerHTML = String(parseInt(data.counts && data.counts[key], 10) || 0);
+      }
+      if (online) {
+        online.innerHTML = String(parseInt(data.contentOnline, 10) || 0);
+      }
+    }
+  };
+
+  var query = "scope=ie&entry=" + encodeURIComponent(IE_ENTRY) +
+    "&callback=" + callbackName + "&t=" + new Date().getTime();
+  if (key) {
+    query += "&keys=" + encodeURIComponent(key) +
+      "&content=" + encodeURIComponent(key);
+  }
+
+  var script = document.createElement("script");
+  script.className = "ie-stats-script";
+  script.src = STATS_ENDPOINT + "/api/stats.js?" + query;
+  document.body.appendChild(script);
 }
 
 function htmlEscape(value) {
@@ -503,13 +619,15 @@ function renderNotes() {
   var i;
 
   if (!IE_NOTES.length) {
-    html = '<tr><td colspan="3" class="note-empty">' + htmlEscape(lang.noteEmpty) + "</td></tr>";
+    html = '<tr><td colspan="5" class="note-empty">' + htmlEscape(lang.noteEmpty) + "</td></tr>";
   } else {
     for (i = 0; i < IE_NOTES.length; i++) {
       var note = IE_NOTES[i];
       html += "<tr>";
       html += '<td class="note-title">' + htmlEscape(note.title) + "</td>";
       html += '<td class="note-time">' + htmlEscape(note.time) + "</td>";
+      html += '<td class="note-count" id="noteViews' + i + '">0</td>';
+      html += '<td class="note-count" id="noteOnline' + i + '">0</td>';
       html += '<td><a class="xp-button" href="#" onclick="openNote(\'' + jsEscape(note.file) + "','" + jsEscape(note.title) + "'); return false;\">" + htmlEscape(lang.noteOpen) + "</a></td>";
       html += "</tr>";
     }
@@ -525,6 +643,12 @@ function openNote(file, title) {
   byId("noteViewerTitle").innerHTML = htmlEscape(title);
   renderNotes();
 
+  ieCurrentContent = "ie:note:" + file;
+  ieTrack("ie_note_open", { id: file, counter: "ie:note:" + file });
+  ieHeartbeat();
+  ieLoadStats();
+  window.setTimeout(ieLoadStats, 700);
+
   if (window.location.hash !== "#note") {
     window.location.hash = "note";
   }
@@ -534,6 +658,9 @@ function closeNote() {
   byId("noteViewer").style.display = "none";
   byId("noteFrame").src = "about:blank";
   byId("noteViewerTitle").innerHTML = "";
+  ieCurrentContent = "";
+  ieHeartbeat();
+  ieLoadStats();
   if (window.location.hash === "#note") {
     window.location.hash = "";
   }
@@ -549,6 +676,11 @@ if (notesDetected) {
 }
 
 setLang(0);
+ieTrack("ie_page_view", { id: IE_ENTRY, counter: "ie:page:" + IE_ENTRY });
+ieHeartbeat();
+ieLoadStats();
+window.setInterval(ieHeartbeat, 90000);
+window.setInterval(ieLoadStats, 60000);
 </script>
 </body>
 </html>
