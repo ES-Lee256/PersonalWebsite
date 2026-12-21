@@ -1,0 +1,2 @@
+The Open Source RIX Player with OPL3 Surround OPL Support, and it is a graphical version. You can play RIX music on Windows, including modern Windows and Windows 3.1. Now available on Android.
+Forked from https://github.com/PalMusicFan/DERIX262
