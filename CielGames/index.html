@@ -1,0 +1,18 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="zh-cn"><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>云亦游戏 | Ciel Games</title><link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=white1"><link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=white1"><link rel="stylesheet" type="text/css" href="style.css"><!--[if lte IE 8]><style type="text/css">.wrap{width:90%}.nav a{margin:0 12px}.nav .n4{margin:0;width:100px}.copy{top:18%}h1{font-size:56px}.copy p{font-size:15px;letter-spacing:0}.pic{zoom:1}.hero .controls{left:5%}.slide .pic{width:56%}.line,#progress{font-size:0}.card{display:inline}.foot span{float:none;margin-left:40px}</style><![endif]--></head>
+<body class="zh-cn"><div class="head"><div class="wrap"><a class="logo" href="index.html"><img src="logo.png" width="180" height="54" alt="云亦游戏 Ciel Games"></a>
+<div class="nav"><a href="index.html" class="n0 active">首页</a><a href="games.html" class="n1">游戏作品</a><a href="news.html" class="n2">新闻动态</a><a href="about.html" class="n3">关于我们</a><a href="join.html" class="n4">加入我们 &nbsp; &#8599;</a></div></div></div>
+<div class="main"><div class="languages"><a href="index.html">简</a><a href="zh-tw/index.html">繁</a><a href="en-us/index.html">EN</a></div><div class="hero"><div class="slide s0" id="s0"><img class="sky" src="postlong.png" alt="沉浮录"><div class="wrap"><div class="copy"><div class="en"><i></i>CHRONICLES OF RISE AND FALL</div><h1>沉浮录</h1><p>人生沉浮，时代起落。</p><a class="btn" href="games.html">探索游戏<span>→</span></a></div></div></div><div class="slide s1" id="s1"><div class="wrap"><div class="copy"><div class="en"><i></i>FIELD NOTES</div><h1>亦斋书房</h1><p>从千本，读懂万生。</p><a class="btn" href="news.html">新闻动态<span>→</span></a></div></div></div><div class="slide s2" id="s2"><div class="wrap"><div class="copy"><div class="en"><i></i>CIEL GAMES</div><h1>云亦游戏</h1><p>认识这群探索者。</p><a class="btn" href="about.html">关于我们<span>→</span></a></div></div></div>
+<div class="wrap controls" id="ctrl"><button type="button" title="上一张" onclick="turn(-1)">&#8249;</button><button type="button" title="下一张" onclick="turn(1)">&#8250;</button><b id="num">01</b><div class="line"><div id="progress"></div></div>03</div></div>
+<script type="text/javascript">
+var current=0;
+function el(id){return document.getElementById(id);}
+function turn(step){
+el('s'+current).style.display='none';
+current=(current+step+3)%3;
+el('s'+current).style.display='block';
+el('num').innerHTML='0'+(current+1);
+el('progress').style.width=((current+1)*100/3)+'%';
+}
+el('ctrl').style.display='block';
+</script><div class="wrap news"><a class="more" href="news.html">全部动态　→</a><h2>最新动态<small>NEWS</small></h2><div class="cards"><div class="row"><a class="card c0" href="posts/p20261229193156686.html"><img class="cover" src="emptytitle.png" alt=""><span class="meta"><b>工作室公告</b>　2026-12-29</span><strong>云亦游戏官方网站正式上线</strong></a><div class="clear"></div></div></div><div class="pages"></div></div></div><div class="foot"><div class="wrap"><a href="about.html">关于我们</a>　 / 　<a href="join.html">加入我们</a><span>&copy; 2026 云亦游戏 &nbsp; Ciel Games</span></div></div></body></html>

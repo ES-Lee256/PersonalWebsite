@@ -1,0 +1,20 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en-us"><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>云亦游戏 | Ciel Games</title><link rel="shortcut icon" type="image/x-icon" href="../favicon.ico?v=white1"><link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=white1"><link rel="stylesheet" type="text/css" href="../style.css"><!--[if lte IE 8]><style type="text/css">.wrap{width:90%}.nav a{margin:0 12px}.nav .n4{margin:0;width:100px}.copy{top:18%}h1{font-size:56px}.copy p{font-size:15px;letter-spacing:0}.pic{zoom:1}.hero .controls{left:5%}.slide .pic{width:56%}.line,#progress{font-size:0}.card{display:inline}.foot span{float:none;margin-left:40px}</style><![endif]--></head>
+<body class="en-us"><div class="head"><div class="wrap"><a class="logo" href="index.html"><img src="../logo.png" width="180" height="54" alt="Ciel Games"></a>
+<div class="nav"><a href="index.html" class="n0 active">Home</a><a href="games.html" class="n1">Games</a><a href="news.html" class="n2">News</a><a href="about.html" class="n3">About</a><a href="join.html" class="n4">Join us &nbsp; &#8599;</a></div></div></div>
+
+<div class="main"><div class="languages"><a href="../index.html">简</a><a href="../zh-tw/index.html">繁</a><a href="../en-us/index.html">EN</a></div><div class="hero"><div class="slide s0" id="s0"><img class="sky" src="../postlongen.png" alt=""><div class="wrap"><div class="copy"><div class="en"><i></i>CHRONICLES OF RISE AND FALL</div><h1>&nbsp;</h1><p>Life ebbs and flows. Eras rise and fall.</p><a class="btn" href="games.html">Explore game<span>→</span></a></div></div></div><div class="slide s1" id="s1"><div class="wrap"><div class="copy"><div class="en"><i></i>FIELD NOTES</div><h1>Dev Journal</h1><p>Through a thousand books, understand ten thousand lives.</p><a class="btn" href="news.html">News<span>→</span></a></div></div></div><div class="slide s2" id="s2"><div class="wrap"><div class="copy"><div class="en"><i></i>CIEL GAMES</div><h1>Ciel Games</h1><p>Meet the team behind the islands.</p><a class="btn" href="about.html">About<span>→</span></a></div></div></div>
+<div class="wrap controls" id="ctrl"><button type="button" title="Previous" onclick="turn(-1)">&#8249;</button><button type="button" title="Next" onclick="turn(1)">&#8250;</button><b id="num">01</b><div class="line"><div id="progress"></div></div>03</div></div>
+<script type="text/javascript">
+var current=0;
+function el(id){return document.getElementById(id);}
+function turn(step){
+el('s'+current).style.display='none';
+current=(current+step+3)%3;
+el('s'+current).style.display='block';
+el('num').innerHTML='0'+(current+1);
+el('progress').style.width=((current+1)*100/3)+'%';
+}
+el('ctrl').style.display='block';
+</script><div class="wrap news"><a class="more" href="news.html">All news　→</a><h2>Latest news<small>NEWS</small></h2><div class="cards"><div class="row"><a class="card c0" href="posts/p20261229193156686.html"><img class="cover" src="../emptytitle.png" alt=""><span class="meta"><b>Studio Announcement</b>　2026-12-29</span><strong>The Ciel Games Website Is Now Live!</strong></a><div class="clear"></div></div></div><div class="pages"></div></div></div><div class="foot"><div class="wrap"><a href="about.html">About</a>　 / 　<a href="join.html">Join us</a><span>&copy; 2026 Ciel Games</span></div></div></body></html>
+

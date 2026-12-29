@@ -1,0 +1,20 @@
+# Local authoring tools and editable drafts
+/CielEditor.exe
+/CielPublisher.exe
+/content/
+/templates/
+/source/
+/preview/
+/backup/
+/使用说明.txt
+/failure.log
+/test-only.flag
+/*.exe.config
+*.tmp
+*.pdb
+.env
+.env.*
+.DS_Store
+Thumbs.db
+desktop.ini
+# Keep the static site, images and downloadable games (including .exe files).
