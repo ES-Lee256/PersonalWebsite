@@ -1849,6 +1849,9 @@ function createProjectCard(project, definition, index) {
   if (project.picture) {
     const media = document.createElement('div');
     media.className = 'project-media';
+    if (project.kind === 'studio') {
+      media.classList.add('project-media--studio');
+    }
     const image = document.createElement('img');
     image.loading = 'lazy';
     image.decoding = 'async';

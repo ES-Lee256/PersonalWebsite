@@ -1252,6 +1252,14 @@ a.bili-card {
   aspect-ratio: 21 / 7.2;
 }
 
+.project-card--featured .project-media.project-media--studio {
+  aspect-ratio: 10 / 3;
+}
+
+.project-media--studio img {
+  object-fit: contain;
+}
+
 .project-media img {
   width: 100%;
   height: 100%;

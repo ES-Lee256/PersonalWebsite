@@ -261,6 +261,7 @@ body {
     <div id="buttons">
       <a class="btn" id="biliBtn" href="https://space.bilibili.com/1354234599">个人BiliBili</a>
       <a class="btn" id="githubBtn" href="https://github.com//ES-Lee256">个人 Github</a>
+      <a class="btn" id="studioBtn" href="https://www.esriclee.com/cielgames">游戏工作室</a>
       <a class="btn" id="emailBtn" href="mailto:LiYiSiESLi@outlook.com">个人邮箱</a>
       <a class="btn" id="wechatBtn" href="#" onmouseover="showQr()" onclick="toggleQr(); return false;">我的微信公众号</a>
     </div>
@@ -328,6 +329,7 @@ var LANGS = [
     intro: "你好，我是诸葛蕴乂。<br><br>这里是我的个人网站，用来归档各种开源项目和作品。该网站目前仍然在不断完善中，本人也不断的努力学习。<br><br>欢迎随处看看，也欢迎通过 Bilibili 或 GitHub 找到我，也可关注我的微信公众号。",
     bili: "个人BiliBili",
     github: "个人 Github",
+    studio: "游戏工作室",
     email: "个人邮箱",
     wechat: "我的微信公众号",
     qr: "微信扫一扫，关注我的公众号",
@@ -360,6 +362,7 @@ var LANGS = [
     intro: "你好，我是諸葛蘊乂。<br><br>這裡是我的個人網站，用來歸檔各種開源專案和作品。該網站目前仍然在不斷完善中，本人也不斷地努力學習。<br><br>歡迎隨處看看，也歡迎透過 Bilibili 或 GitHub 找到我，也可關注我的微信公眾號。",
     bili: "個人 BiliBili",
     github: "個人 GitHub",
+    studio: "遊戲工作室",
     email: "個人信箱",
     wechat: "我的微信公眾號",
     qr: "微信掃一掃，關注我的公眾號",
@@ -392,6 +395,7 @@ var LANGS = [
     intro: "Hello, I am Esric Lee.<br><br>This is my personal website, used to archive various open-source projects and works. The site is still being improved, and I am continuing to learn.<br><br>Feel free to look around, or find me on Bilibili or GitHub. You can also follow my WeChat Official Account.",
     bili: "My Bilibili",
     github: "My GitHub",
+    studio: "Game Studio",
     email: "Email Me",
     wechat: "My WeChat Official Account",
     qr: "Scan with WeChat to follow my official account",
@@ -467,6 +471,7 @@ function setLang(index) {
   setText("intro", lang.intro);
   setText("biliBtn", lang.bili);
   setText("githubBtn", lang.github);
+  setText("studioBtn", lang.studio);
   setText("emailBtn", lang.email);
   setText("wechatBtn", lang.wechat);
   setText("qrCaption", lang.qr);
