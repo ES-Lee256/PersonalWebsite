@@ -330,6 +330,7 @@ var LANGS = [
     bili: "个人BiliBili",
     github: "个人 Github",
     studio: "游戏工作室",
+    studioHref: "https://www.esriclee.com/cielgames",
     email: "个人邮箱",
     wechat: "我的微信公众号",
     qr: "微信扫一扫，关注我的公众号",
@@ -363,6 +364,7 @@ var LANGS = [
     bili: "個人 BiliBili",
     github: "個人 GitHub",
     studio: "遊戲工作室",
+    studioHref: "https://www.esriclee.com/cielgames/zh-tw",
     email: "個人信箱",
     wechat: "我的微信公眾號",
     qr: "微信掃一掃，關注我的公眾號",
@@ -396,6 +398,7 @@ var LANGS = [
     bili: "My Bilibili",
     github: "My GitHub",
     studio: "Game Studio",
+    studioHref: "https://www.esriclee.com/cielgames/en-us",
     email: "Email Me",
     wechat: "My WeChat Official Account",
     qr: "Scan with WeChat to follow my official account",
@@ -472,6 +475,7 @@ function setLang(index) {
   setText("biliBtn", lang.bili);
   setText("githubBtn", lang.github);
   setText("studioBtn", lang.studio);
+  byId("studioBtn").href = lang.studioHref;
   setText("emailBtn", lang.email);
   setText("wechatBtn", lang.wechat);
   setText("qrCaption", lang.qr);
